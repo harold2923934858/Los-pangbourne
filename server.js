@@ -158,6 +158,13 @@ function onMessage(P, m) {
       if (m.wp && isFinite(m.wp.x) && isFinite(m.wp.z)) o.wp = { x: +m.wp.x, z: +m.wp.z, label: clean(m.wp.label, 40) };
       broadcast(o); return;
     }
+    case 'dm': { // a private phone message to one player
+      const text = clean(m.text, 200), to = clean(m.to, 24).toLowerCase(); if (!text || !to) return;
+      P.chatT = (P.chatT || []).filter(t => now - t < 10000); if (P.chatT.length >= 6) return send(P, { t: 'dmfail', why: 'Slow down: too many messages.' }); P.chatT.push(now);
+      const Q = [...players.values()].find(q => q.ready && q.name && q.name.toLowerCase() === to);
+      if (!Q) return send(P, { t: 'dmfail', why: `${clean(m.to, 24)} isn't online right now.` });
+      send(Q, { t: 'dm', from: P.name, text }); send(P, { t: 'dm', echo: true, to: Q.name, text }); return;
+    }
     case 'prof': { // stats, outfit, cars and bag: things only you can change, kept between sessions
       if (isFinite(m.str)) P.str = Math.max(0, Math.min(100, Math.min(+m.str, (P.str || 0) + 10)));
       if (isFinite(m.sta)) P.sta = Math.max(0, Math.min(100, Math.min(+m.sta, (P.sta || 0) + 10)));
