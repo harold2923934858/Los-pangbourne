@@ -157,6 +157,7 @@ kbd{font-family:var(--body);font-weight:700;color:var(--sand);background:rgba(25
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .note{font-size:16px;color:rgba(255,231,194,.65);margin-top:14px}
 #pause{background:rgba(27,20,48,.92)}
+#pauseKeys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;font-size:13px;margin:2px 0 6px}#pauseKeys div{display:flex;gap:8px;align-items:baseline;min-width:0}#pauseKeys kbd{flex:none;min-width:22px;text-align:center;font:700 12px/1.6 ui-monospace,monospace;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:5px;padding:0 6px;color:#fff}#pauseKeys span{opacity:.85;overflow:hidden;text-overflow:ellipsis}#pauseKeys h4{grid-column:1/-1;margin:6px 0 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 .pwrap{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:760px){.pwrap{grid-template-columns:1fr}}
 #bigmap{width:100%;aspect-ratio:1;max-width:100%;border-radius:10px;background:#123;display:block}
@@ -299,6 +300,8 @@ body.touch #prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
     <h2 id="pauseName">Ryan Frost</h2>
     <div class="row"><button class="btn" id="resume">Resume</button><button class="btn ghost" id="openMap">Full map</button><button class="btn ghost" id="openSaves">Save / Load</button><button class="btn ghost" id="pauseSettings">Settings</button><button class="btn ghost" id="pauseControls">Controls</button><button class="btn ghost" id="muteBtn">Sound on</button></div>
     <div id="allboard" hidden></div>
+    <h3>Controls</h3>
+    <div id="pauseKeys"></div>
     <h3>Story</h3>
     <div class="mlist" id="mlist"></div>
     <h3>Stats</h3>
@@ -3974,6 +3977,14 @@ addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='INPUT'||e.targe
   const c=$('controls');if(c.classList.contains('show'))c.classList.remove('show');else openControls();e.preventDefault();});
 {const hint=document.createElement('div');hint.id='helpHint';hint.style.cssText='position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font:600 12px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:12px;pointer-events:none;transition:opacity 1s';
   hint.textContent=isTouch?'Pause menu → Controls lists every control':'Press / for all the controls';document.body.appendChild(hint);let shown=0;setInterval(()=>{if(S.running&&!S.paused){shown++;hint.style.opacity=shown<20?1:0;}else hint.style.opacity=0;},1000);}
+
+// the pause menu lists every control too, short and grouped, using whatever keys you've set
+function renderPauseKeys(){const el=$('pauseKeys');if(!el)return;const k=a=>keyName(bound(ACTIONS.find(q=>q[0]===a)));
+  const G=[['On foot and driving',[[`${k('forward')} ${k('left')} ${k('back')} ${k('right')}`,'Walk or drive'],[k('sprint'),'Sprint'],[k('jump'),'Jump / handbrake'],['Mouse','Look / steer camera'],['Wheel',"Zoom (zoom right in for the car's dashboard)"],[k('camera'),'Camera view']]],
+    ['Actions',[[k('use'),'Get in/out, go into shops and houses, buy, talk'],['Left click','Shoot or punch'],['Right click','Aim'],[k('weapon')+' / 1-9','Change weapon'],[k('horn'),'Horn / wave down a taxi'],[k('radio'),'Radio station'],[k('hijack'),'Hijack a bus'],[k('skip'),'Skip a taxi or bus ride']]],
+    ['Menus',[[k('map'),'Full map and waypoints'],[k('bag'),'Bag'],[k('phone'),'Phone / call a taxi'],[k('pause'),'Pause (this menu)'],[k('switch'),'Switch character'],[k('mute'),'Mute'],[k('help'),'Full controls list']]],
+    ['Online',[[k('chat'),'Chat'],['Hold '+k('score'),'Scoreboard']]]];
+  el.innerHTML=G.map(([h,rows])=>`<h4>${h}</h4>`+rows.map(([a,b])=>`<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')).join('');}
 // ================= Wallingford: town hall, market place, the medieval bridge, the castle, the riverside, a school, pub games =================
 // Positions come from OpenStreetMap (region.lm). The school, pub and business names are made up.
 const LM=(REGD&&REGD.lm)||[];const lmk=k=>LM.filter(l=>l.k===k);
@@ -5330,7 +5341,7 @@ async function roomJoin(){const name=rclean(($('jname')||{}).value,18);if(name.l
 //  - on the claude.ai page: through the live room, which works for people signed in to Claude that the game is shared with;
 //  - anywhere else: it points you to the server address, if one has been set.
 const MP_PASSWORD='FROSTY';
-const MP_SERVER_URL='';// the address of the hosted multiplayer server (for example https://los-pangbourne.onrender.com) once there is one
+const MP_SERVER_URL='https://los-pangbourne.onrender.com';// the address of the hosted multiplayer server (for example https://los-pangbourne.onrender.com) once there is one
 {const card=document.querySelector('#start .card'),row=card&&card.querySelector('.row');
  if(card&&row){const mp=document.createElement('button');mp.className='btn';mp.id='mpBtn';mp.textContent='Multiplayer';row.insertBefore(mp,row.children[1]||null);
    const box=document.createElement('div');box.className='joinrow';box.id='mpbox';box.hidden=true;
@@ -5341,9 +5352,9 @@ const MP_SERVER_URL='';// the address of the hosted multiplayer server (for exam
    const showMenu=on=>{box.hidden=!on;row.hidden=on;const ln=card.querySelector('.lede');if(ln)ln.hidden=on;};
    mp.onclick=()=>{showMenu(true);$('jmsg').textContent='';
      $('mpHint').textContent=NET.server?'Everyone who joins with the password plays in the same world.':
-       RM.api?'Everyone who joins with the password plays in the same world, straight from this page.':
+       RM.api?(MP_SERVER_URL?'Join here to play with others on this Claude page, or go to the public server to play with everyone (no Claude account needed):':'Everyone who joins with the password plays in the same world, straight from this page.'):
        MP_SERVER_URL?'':'Multiplayer without logging in runs on the game\'s server. Ask whoever runs the game for its address.';
-     if(!NET.server&&!RM.api&&MP_SERVER_URL){const h=$('mpHint');h.textContent='';const a=document.createElement('a');a.href=MP_SERVER_URL;a.target='_blank';a.rel='noopener';a.className='btn';a.textContent='Go to the multiplayer server';h.appendChild(a);}
+     if(!NET.server&&MP_SERVER_URL){const h=$('mpHint');if(!RM.api)h.textContent='';h.appendChild(document.createElement('br'));const a=document.createElement('a');a.href=MP_SERVER_URL;a.target='_blank';a.rel='noopener';a.className='btn';a.textContent='Go to the public server (los-pangbourne.onrender.com)';h.appendChild(a);}
      setTimeout(()=>$('jname').focus(),50);};
    $('mpBack').onclick=()=>showMenu(false);
    const join=()=>{const pass=($('jpass').value||'').trim(),name=($('jname').value||'').trim();if(name.length<2){$('jmsg').textContent='Type a username first (2 to 18 letters).';return;}
@@ -6101,7 +6112,7 @@ function readInput(){const blocked=!S.running||S.paused||S.frozen>0;if(blocked)r
  btn('tEnter',()=>{if(!busInteract()&&!railInteract()&&!heistInteract()&&!tryInteract())enterCar();});btn('tSkip',()=>skipBus());btn('tHijack',()=>hijackBus());btn('tBag',()=>toggleInv());btn('tPhone',()=>togglePhone());btn('tFire',()=>{tFire=true;S.tFireEdge=true;},()=>{tFire=false;});btn('tSprint',()=>{tSprint=true;},()=>{tSprint=false;});btn('tJump',()=>{tJump=true;tJumpEdge=true;},()=>{tJump=false;});
  btn('tMap',()=>togglePause());btn('tSwitch',switchChar);btn('tWeap',()=>cycleWeapon(1));btn('tCam',cycleZoom);btn('tRadio',()=>{if(player.mode==='car'&&typeof radioNext==='function')radioNext(1);});}
 
-function togglePause(force){if(shopOpen||invOpen||phoneOpen)return;S.paused=force===true?true:!S.paused;$('pause').classList.toggle('show',S.paused);if(S.paused){drawBigMap();if(NET.on){NET.send({t:'board'});renderBoard();}if(document.pointerLockElement)document.exitPointerLock();if(AC)AC.suspend&&AC.suspend();}else{requestLock();if(AC)AC.resume&&AC.resume();}}
+function togglePause(force){if(shopOpen||invOpen||phoneOpen)return;S.paused=force===true?true:!S.paused;$('pause').classList.toggle('show',S.paused);if(S.paused){drawBigMap();if(typeof renderPauseKeys==='function')renderPauseKeys();if(NET.on){NET.send({t:'board'});renderBoard();}if(document.pointerLockElement)document.exitPointerLock();if(AC)AC.suspend&&AC.suspend();}else{requestLock();if(AC)AC.resume&&AC.resume();}}
 $('resume').addEventListener('click',()=>togglePause(false));
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'Sound off':'Sound on';});
 $('shopClose').addEventListener('click',closeShop);$('invClose').addEventListener('click',()=>toggleInv(false));
