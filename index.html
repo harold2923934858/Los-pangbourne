@@ -3037,7 +3037,7 @@ function buildInterior(shop){const K=SHOP_KINDS[shop.kind],R=srand(shop.id*977+1
     deco(cx,D/2-0.35,len,0.6,0.9,0xbfc2c6);}
   else{const cx=W/2-1.6,cz=D/2-1.9;solid(cx,cz,2.6,0.7,1.0,0x4a5058);deco(cx,cz,2.65,0.75,0.05,0x2b2f33,1.0);solid(W/2-2.9-0.05,(cz+D/2)/2+0.2,0.1,D/2-cz-0.3,1.0,0x4a5058);
     deco(cx+0.7,cz,0.4,0.35,0.22,0x2b2f33,1.05);deco(cx+0.7,cz-0.05,0.32,0.04,0.22,0x58e0a0,1.27);deco(cx-0.6,cz,0.3,0.2,0.08,0x8a8f96,1.05);
-    if(K.layout!=='salon'&&K.layout!=='clothes'&&K.layout!=='optician'&&K.layout!=='gym'&&K.layout!=='school'&&K.layout!=='hall')backShelf(W/2-2.9+0.1,W/2-0.05,K.layout==='books'?'book':K.layout==='wine'?'bottle':null,2.4);
+    if(K.layout!=='salon'&&K.layout!=='clothes'&&K.layout!=='optician'&&K.layout!=='gym'&&K.layout!=='school'&&K.layout!=='hall'&&K.layout!=='casino')backShelf(W/2-2.9+0.1,W/2-0.05,K.layout==='books'?'book':K.layout==='wine'?'bottle':null,2.4);
     counter={x:cx,z:cz-0.95};keeperAt={x:cx,z:cz+0.75};}
   // ---- fittings for each kind of shop ----
   const L=K.layout,front=-D/2+1.6,back=D/2-(fullCounter?2.8:2.6);
@@ -3053,7 +3053,7 @@ function buildInterior(shop){const K=SHOP_KINDS[shop.kind],R=srand(shop.id*977+1
   else if(L==='cafe'){for(let x=-W/2+1.6;x<W/2-1.2;x+=2.4)for(let z=front;z<back-0.6;z+=1.9)table(x,z);if(K.fridges)fridges(1,front,front+2);}
   else if(L==='pub'){for(let x=-W/2+1.4;x<-0.5;x+=2.4)for(let z=front;z<back-0.8;z+=2.1)table(x,z);solid(-W/2+0.45,back-0.6,0.9,1.8,1.1,0x5a5048);deco(-W/2+0.5,back-0.6,0.5,1.2,0.6,0x2a1a10,0.15);deco(-W/2+0.5,back-0.6,0.3,0.8,0.25,0xff8a3d,0.2);
     deco(W/2-0.06,front+0.6,0.06,0.5,0.5,0x1c1c1c,1.5);deco(W/2-0.08,front+0.6,0.04,0.34,0.34,0xd9342b,1.58);deco(-W/2+0.05,0,0.06,D-0.4,1.1,0x5a3b28,0);for(let x=-0.8;x<1.2;x+=0.55)deco(x-1.6,D/2-2.1-0.85,0.35,0.35,0.75,0x3b2a1e);layoutExtra('pub',{solid,deco,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
-  else if(L==='super'||L==='gym'||L==='school'||L==='hall'||L==='office'){layoutExtra(L,{solid,deco,gondola,fridges,wallShelf,goodsZ,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
+  else if(L==='super'||L==='gym'||L==='school'||L==='hall'||L==='office'||L==='casino'){layoutExtra(L,{solid,deco,gondola,fridges,wallShelf,goodsZ,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
   else if(L==='takeaway'){solid(-W/2+0.35,(front+back)/2,0.5,back-front,0.48,0x7a1f1f);fridges(1,front-0.4,front+1.6);}
   else if(L==='clothes'){for(let x=-W/2+1.8;x<W/2-2.6;x+=2.2){const zc=(front+back)/2,len=back-front-0.6;solid(x,zc,0.5,len,0.06,0x8a8f96,1.55);deco(x,zc-len/2,0.05,0.05,1.6,0x8a8f96);deco(x,zc+len/2,0.05,0.05,1.6,0x8a8f96);
       for(let z=zc-len/2+0.2;z<zc+len/2-0.1;z+=0.14)deco(x,z,0.5,0.05,0.85,[0x2bb3a6,0x1c1c1c,0xe8484f,0xf2f2f2,0x2a4a8a,0x6b8a3a,0xd9a22b][Math.floor(R()*7)],0.7);cols.push(addBox(ox+x-0.3,ox+x+0.3,oz+zc-len/2,oz+zc+len/2,oy-1,oy+1.6,{intr:true}));}
@@ -6274,6 +6274,178 @@ gpsMapDraw=function(g,W2S,dpr){const R=GPS.route;if(!S.wp||!R||R.pts.length<2)re
  inst(LAMP,new THREE.ConeGeometry(0.26,0.3,6),iron,(d,o)=>{d.position.set(o.x,o.y+3.97,o.z);d.rotation.set(0,0,0);d.scale.set(1,1,1);});
  if(LM&&typeof NIGHT!=='undefined')setInterval(()=>{try{lanternMat.emissiveIntensity=0.2+NIGHT.value*1.8;}catch(e){}},1000);
  console.log('bridge balusters',BAL.length,'lamps',LAMP.length);}
+// ================= casinos, more gunsmiths, and a casino app on the phone =================
+// Three casinos (Wallingford, Goring, Pangbourne) with real tables to walk up to: blackjack (dealer stands on 17, blackjack pays
+// 3 to 2, double down), European roulette (single zero) and fruit machines. The "Ace High" app on the phone has the same games
+// and plays from your bank balance. It's all the game's pretend money. Plus four more gunsmiths round the towns.
+BOARD.casino='#120a06';BOARD.gun='#1f3a26';
+// ---------- the games (shared by the casino tables and the phone app) ----------
+const CAS={el:null,game:'bj',bet:25,from:'cash',bj:null,rl:{bets:[],spinning:false,last:[]},sl:{spinning:false,reels:['7','🍒','🔔']},net:0,msg:''};
+{const st=document.createElement('style');st.textContent=`
+#casino{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(6,4,10,.72);font-family:"Barlow Condensed",system-ui,sans-serif}
+#casino.show{display:flex}.cas{width:min(94vw,640px);max-height:92vh;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#145a36,#0b3a23 60%,#072616);border:3px solid #c9a227;border-radius:18px;color:#f4efe0;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cas h2{margin:0;font-family:Anton,"Barlow Condensed",sans-serif;letter-spacing:1px;color:#f2d27a;font-size:28px;font-weight:400}.cas .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cas .bal{font-size:20px}.cas .bal b{color:#7CF0A4}.cas .tabs{display:flex;gap:6px;margin:10px 0}.cas .tabs button,.cas .chips button,.cas .act button,.cas .rbets button{font:inherit;font-size:18px;border:2px solid #c9a227;background:#0a2a19;color:#f4efe0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.cas .tabs button.on,.cas .chips button.on{background:#c9a227;color:#1c1406}.cas .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}.cas .act{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cas .act button{background:#c9a227;color:#1c1406;font-weight:700}.cas .act button:disabled{opacity:.4;cursor:default}.cas .x{font:inherit;font-size:20px;background:none;border:0;color:#f4efe0;cursor:pointer}
+.cas .row{display:flex;gap:6px;min-height:92px;align-items:center;flex-wrap:wrap}.cas .card{width:58px;height:84px;border-radius:7px;background:#fdfbf4;color:#151515;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cas .card.red{color:#c2182b}.cas .card.back{background:repeating-linear-gradient(45deg,#7a1020 0 6px,#5a0c18 6px 12px);border:3px solid #fdfbf4}.cas .card span:last-child{align-self:flex-end;transform:rotate(180deg)}
+.cas .lab{font-size:16px;opacity:.85;margin-top:6px}.cas .msg{font-size:22px;color:#f2d27a;min-height:30px;margin-top:6px}
+.cas .reels{display:flex;gap:10px;justify-content:center;margin:12px 0}.cas .reel{width:92px;height:110px;border-radius:12px;background:#fdfbf4;color:#111;font-size:58px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -10px 18px rgba(0,0,0,.25)}
+.cas .wheel{font-size:54px;text-align:center;margin:6px 0}.cas .wheel b{display:inline-block;min-width:96px;border-radius:12px;padding:4px 10px}.cas .rbets{display:flex;flex-wrap:wrap;gap:6px}.cas .rbets button.r{background:#a3121f}.cas .rbets button.k{background:#111}
+.cas .rbets button.sel{outline:3px solid #7CF0A4}.cas .small{font-size:15px;opacity:.8;margin-top:8px}`;document.head.appendChild(st);
+ CAS.el=document.createElement('div');CAS.el.id='casino';document.body.appendChild(CAS.el);}
+const casBal=()=>CAS.from==='bank'?(S.bank||0):S.money;
+const casPay=v=>{v=r2(v);if(CAS.from==='bank')S.bank=r2((S.bank||0)+v);else S.money=r2(S.money+v);CAS.net=r2(CAS.net+v);S.casinoNet=r2((S.casinoNet||0)+v);};
+const casTake=v=>{if(casBal()<v){CAS.msg='Not enough '+(CAS.from==='bank'?'in the bank':'cash');return false;}casPay(-v);return true;};
+const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+function bjShoe(){const s=[];for(let d=0;d<6;d++)for(const su of SUITS)for(const r of RANKS)s.push({r,su});for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];}return s;}
+function bjVal(h){let t=0,a=0;for(const c of h){t+=c.r==='A'?11:['J','Q','K'].includes(c.r)?10:+c.r;if(c.r==='A')a++;}while(t>21&&a){t-=10;a--;}return t;}
+function bjDraw(){if(!CAS.shoe||CAS.shoe.length<60)CAS.shoe=bjShoe();return CAS.shoe.pop();}
+function bjDeal(){if(!casTake(CAS.bet))return casRender();const B=CAS.bj={p:[bjDraw(),bjDraw()],d:[bjDraw(),bjDraw()],bet:CAS.bet,done:false,hide:true};CAS.msg='';
+  if(bjVal(B.p)===21||bjVal(B.d)===21)bjEnd();casRender();}
+function bjHit(){const B=CAS.bj;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else if(bjVal(B.p)===21)bjStand();casRender();}
+function bjDouble(){const B=CAS.bj;if(!casTake(B.bet))return casRender();B.bet*=2;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else bjStand();casRender();}
+function bjStand(){const B=CAS.bj;B.hide=false;while(bjVal(B.d)<17)B.d.push(bjDraw());bjEnd();casRender();}
+function bjEnd(){const B=CAS.bj;B.hide=false;B.done=true;const p=bjVal(B.p),d=bjVal(B.d),pbj=p===21&&B.p.length===2,dbj=d===21&&B.d.length===2;
+  if(pbj&&!dbj){casPay(B.bet*2.5);CAS.msg=`Blackjack! You win ${fmtGBP(B.bet*1.5)}`;}else if(p>21)CAS.msg='Bust. The house takes it.';else if(dbj&&!pbj)CAS.msg='Dealer has blackjack.';
+  else if(d>21||p>d){casPay(B.bet*2);CAS.msg=`You win ${fmtGBP(B.bet)}!`;}else if(p===d){casPay(B.bet);CAS.msg='Push. Bet returned.';}else CAS.msg=`Dealer wins with ${d}.`;
+  if(typeof sfx==='function')sfx('pickup',player.x,player.z,0.4);}
+const cardHTML=(c,back)=>back?'<div class="card back"></div>':`<div class="card ${c.su==='♥'||c.su==='♦'?'red':''}"><span>${c.r}${c.su}</span><span>${c.r}${c.su}</span></div>`;
+const RL_RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const RL_BETS=[['red','Red',2],['black','Black',2],['odd','Odd',2],['even','Even',2],['low','1–18',2],['high','19–36',2],['d1','1st 12',3],['d2','2nd 12',3],['d3','3rd 12',3]];
+function rlWins(b,n){if(n===0)return b==='n0';if(b.startsWith('n'))return +b.slice(1)===n;return b==='red'?RL_RED.has(n):b==='black'?!RL_RED.has(n):b==='odd'?n%2===1:b==='even'?n%2===0:b==='low'?n<=18:b==='high'?n>=19:b==='d1'?n<=12:b==='d2'?n>12&&n<=24:n>24;}
+const rlPays=b=>b.startsWith('n')?36:b[0]==='d'?3:2;
+function rlSpin(){const R=CAS.rl;if(!R.bets.length||R.spinning)return;const total=R.bets.reduce((a,b)=>a+b.amt,0);if(!casTake(total))return casRender();R.spinning=true;CAS.msg='No more bets…';let t=0;
+  const iv=setInterval(()=>{t++;R.show=Math.floor(Math.random()*37);casRender();if(t>18){clearInterval(iv);const n=Math.floor(Math.random()*37);R.show=n;R.last.unshift(n);R.last=R.last.slice(0,10);let won=0;
+    for(const b of R.bets)if(rlWins(b.k,n))won+=b.amt*rlPays(b.k);if(won)casPay(won);CAS.msg=`${n} ${n===0?'green':RL_RED.has(n)?'red':'black'}. `+(won?`You win ${fmtGBP(won)}!`:'No luck this time.');R.bets=[];R.spinning=false;casRender();}},80);}
+const SL_SYM=['🍒','🍋','🍊','🔔','⭐','7','💎'],SL_W=[30,24,20,12,8,4,2];
+const slPick=()=>{let r=Math.random()*SL_W.reduce((a,b)=>a+b,0);for(let i=0;i<SL_SYM.length;i++){r-=SL_W[i];if(r<0)return SL_SYM[i];}return SL_SYM[0];};
+const SL_PAY={'🍒':5,'🍋':8,'🍊':12,'🔔':20,'⭐':40,'7':100,'💎':250};
+function slSpin(){const L2=CAS.sl;if(L2.spinning)return;if(!casTake(CAS.bet))return casRender();L2.spinning=true;CAS.msg='';const res=[slPick(),slPick(),slPick()];let t=0;
+  const iv=setInterval(()=>{t++;for(let i=0;i<3;i++)L2.reels[i]=t>6+i*5?res[i]:SL_SYM[Math.floor(Math.random()*SL_SYM.length)];casRender();if(t>17){clearInterval(iv);L2.spinning=false;
+    let mult=0;if(res[0]===res[1]&&res[1]===res[2])mult=SL_PAY[res[0]];else{const ch=res.filter(s=>s==='🍒').length;if(ch===2)mult=2;else if(ch===1&&res[0]==='🍒')mult=1;}
+    if(mult){casPay(CAS.bet*mult);CAS.msg=mult>=40?`JACKPOT! ${fmtGBP(CAS.bet*mult)}`:`You win ${fmtGBP(CAS.bet*mult)}`;}else CAS.msg='Spin again?';casRender();}},70);}
+function casBody(){const g=CAS.game,chips=[5,25,100,500].map(v=>`<button data-chip="${v}" class="${CAS.bet===v?'on':''}">£${v}</button>`).join('');let h='';
+  h+=`<div class="tabs">${[['bj','Blackjack'],['rl','Roulette'],['sl','Slots']].map(([k,n])=>`<button data-g="${k}" class="${g===k?'on':''}">${n}</button>`).join('')}</div>`;
+  h+=`<div class="chips"><span>Stake:</span>${chips}</div>`;
+  if(g==='bj'){const B=CAS.bj;if(B){h+=`<div class="lab">Dealer ${B.hide?'':'· '+bjVal(B.d)}</div><div class="row">${B.d.map((c,i)=>cardHTML(c,B.hide&&i===1)).join('')}</div><div class="lab">You · ${bjVal(B.p)} · bet ${fmtGBP(B.bet)}</div><div class="row">${B.p.map(c=>cardHTML(c)).join('')}</div>`;}
+    else h+=`<div class="lab">Dealer stands on 17. Blackjack pays 3 to 2. Six-deck shoe.</div><div class="row"></div>`;
+    const live=B&&!B.done;h+=`<div class="msg">${CAS.msg}</div><div class="act">${live?`<button data-a="hit">Hit</button><button data-a="stand">Stand</button><button data-a="double" ${B.p.length===2&&casBal()>=B.bet?'':'disabled'}>Double</button>`:`<button data-a="deal">Deal (${fmtGBP(CAS.bet)})</button>`}</div>`;}
+  else if(g==='rl'){const R=CAS.rl,n=R.show;h+=`<div class="wheel"><b style="background:${n===undefined?'#333':n===0?'#1a7a3a':RL_RED.has(n)?'#a3121f':'#111'}">${n===undefined?'–':n}</b></div>`;
+    h+=`<div class="lab">Last: ${R.last.map(x=>`<span style="color:${x===0?'#5BE38A':RL_RED.has(x)?'#ff6b78':'#ddd'}">${x}</span>`).join(' ')||'–'}</div>`;
+    h+=`<div class="rbets">${RL_BETS.map(([k,n,p])=>`<button data-rb="${k}" class="${k==='red'?'r':k==='black'?'k':''} ${R.bets.some(b=>b.k===k)?'sel':''}">${n} <small>${p-1}:1</small></button>`).join('')}</div>`;
+    h+=`<div class="chips"><span>Number (35:1):</span><input id="rlNum" type="number" min="0" max="36" value="17" style="width:70px;font:inherit;font-size:18px;border-radius:8px;border:2px solid #c9a227;background:#0a2a19;color:#fff;padding:4px"><button data-a="rlnum">Bet on it</button></div>`;
+    const tot=R.bets.reduce((a,b)=>a+b.amt,0);h+=`<div class="lab">Bets on the table: ${R.bets.map(b=>b.k.replace(/^n/,'#')+' '+fmtGBP(b.amt)).join(', ')||'none'} ${tot?'· total '+fmtGBP(tot):''}</div>`;
+    h+=`<div class="msg">${CAS.msg}</div><div class="act"><button data-a="spin" ${R.bets.length&&!R.spinning?'':'disabled'}>Spin</button><button data-a="clear" ${R.bets.length&&!R.spinning?'':'disabled'}>Clear bets</button></div>`;}
+  else{const L2=CAS.sl;h+=`<div class="reels">${L2.reels.map(s=>`<div class="reel">${s}</div>`).join('')}</div><div class="lab">Three of a kind: 🍒×5 🍋×8 🍊×12 🔔×20 ⭐×40 7×100 💎×250 · two cherries ×2 · a cherry first ×1</div>`;
+    h+=`<div class="msg">${CAS.msg}</div><div class="act"><button data-a="slspin" ${L2.spinning?'disabled':''}>Spin (${fmtGBP(CAS.bet)})</button></div>`;}
+  h+=`<div class="small">Tonight: ${CAS.net>=0?'+':''}${fmtGBP(CAS.net)} · all-time ${(S.casinoNet||0)>=0?'+':''}${fmtGBP(S.casinoNet||0)}. Game money only. The house always has the edge.</div>`;return h;}
+function casWire(root){root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{CAS.game=b.dataset.g;CAS.msg='';casRender();});
+  root.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>{CAS.bet=+b.dataset.chip;casRender();});
+  root.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{const R=CAS.rl;if(R.spinning)return;const ex=R.bets.find(x=>x.k===b.dataset.rb);if(ex)ex.amt+=CAS.bet;else R.bets.push({k:b.dataset.rb,amt:CAS.bet});casRender();});
+  const A={deal:bjDeal,hit:bjHit,stand:bjStand,double:bjDouble,spin:rlSpin,slspin:slSpin,clear:()=>{CAS.rl.bets=[];casRender();},
+    rlnum:()=>{const v=clamp(Math.round(+(root.querySelector('#rlNum')||{}).value||0),0,36),k='n'+v,R=CAS.rl;const ex=R.bets.find(x=>x.k===k);if(ex)ex.amt+=CAS.bet;else R.bets.push({k,amt:CAS.bet});casRender();},close:casClose};
+  root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const f=A[b.dataset.a];if(f)f();});}
+function casRender(){if(CAS.el.classList.contains('show')){CAS.el.innerHTML=`<div class="cas"><div class="top"><h2>${CAS.title||'Casino'}</h2><div class="bal">Cash <b>${fmtGBP(S.money)}</b></div><button class="x" data-a="close">✕</button></div>${casBody()}</div>`;casWire(CAS.el);}
+  if(typeof phoneOpen!=='undefined'&&phoneOpen&&phoneTab==='acehigh'){const P=$('phoneBody');P.innerHTML=`<div class="cas" style="width:auto;border-width:2px;padding:10px"><div class="top"><h2 style="font-size:22px">ACE HIGH</h2><div class="bal">Bank <b>${fmtGBP(S.bank||0)}</b></div></div>${casBody()}</div>`;casWire(P);}}
+function casOpen(title,game){CAS.from='cash';CAS.title=title;CAS.game=game||CAS.game;CAS.msg='';CAS.net=0;CAS.el.classList.add('show');S.paused=true;document.exitPointerLock&&document.exitPointerLock();casRender();}
+function casClose(){if(CAS.bj&&!CAS.bj.done){CAS.msg='Finish the hand first';return casRender();}if(CAS.rl.spinning||CAS.sl.spinning)return;CAS.el.classList.remove('show');S.paused=false;if(typeof save==='function')save();requestLock();}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&CAS.el.classList.contains('show')){e.stopPropagation();casClose();}},true);
+// ---------- the phone app ----------
+{const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='acehigh';b.textContent='Ace High';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='acehigh';CAS.from='bank';CAS.title='Ace High';renderPhone();});}
+ const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab==='acehigh'){CAS.from='bank';casRender();}};}
+// ---------- the casino interior ----------
+SHOP_KINDS.casino={signs:[],label:'Casino',names:['Casino'],hours:[11,24],layout:'casino',floor:'wood',wall:0x2a1220,uni:0x1c1c1c,apron:0x1c1c1c,pal:[0xc9a227,0x7a1020,0x145a36],items:['cola','water','oj']};
+{const _le=layoutExtra;layoutExtra=function(L,A,shop,W,D,front,back,R,ox,oz,oy){if(L!=='casino')return _le(L,A,shop,W,D,front,back,R,ox,oz,oy);
+  const {solid,deco,grp}=A;const person=(o,x,z,ry)=>{const p=makePerson(o);p.g.position.set(x,0,z);p.g.rotation.y=ry||0;grp.add(p.g);return p;};
+  deco(0,0,W-0.6,D-0.6,0.02,0x5a1020,0.005);// red carpet
+  for(let x=-W/2+1.5;x<W/2-1;x+=3)deco(x,0,0.05,D-1,0.021,0xc9a227,0.006);
+  const title=shop.name;
+  // blackjack: two half-moon tables, a dealer each
+  for(const [tx,tz] of [[-W/4,front+3.2],[-W/4,front+6.6]]){if(tz>back-1)continue;solid(tx,tz,2.6,1.3,0.78,0x3b2414);deco(tx,tz,2.4,1.1,0.04,0x0f5a33,0.78);deco(tx,tz-0.62,2.5,0.08,0.06,0x2a160c,0.8);
+    for(let i=0;i<5;i++)deco(tx-0.8+i*0.4,tz-0.3,0.06,0.09,0.01,0xfdfbf4,0.83);person({shirt:0xf4f4f2,pants:0x1c1c1c,skin:pick(skinTones),hair:pick(hairC)},tx,tz+0.95,Math.PI);
+    EXTRA.spots.push({x:tx,z:tz-1.25,r:1.1,label:'play blackjack',use:()=>casOpen(title,'bj')});}
+  // roulette
+  {const tx=W/4,tz=front+4.2;solid(tx,tz,3.2,1.5,0.8,0x3b2414);deco(tx,tz,3.0,1.3,0.04,0x0f5a33,0.8);const wheel=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.5,0.14,24),new THREE.MeshLambertMaterial({color:0x6b3a1a}));wheel.position.set(tx+1.0,0.88,tz);grp.add(wheel);
+    const bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.36,0.36,0.02,24),new THREE.MeshLambertMaterial({color:0x1c1c1c}));bowl.position.set(tx+1.0,0.96,tz);grp.add(bowl);
+    for(let i=0;i<12;i++)deco(tx-1.2+(i%6)*0.24,tz-0.3+Math.floor(i/6)*0.5,0.2,0.4,0.01,i%2?0xa3121f:0x111111,0.83);person({shirt:0xf4f4f2,pants:0x1c1c1c,skin:pick(skinTones),hair:pick(hairC)},tx,tz+1.1,Math.PI);
+    EXTRA.spots.push({x:tx,z:tz-1.35,r:1.2,label:'play roulette',use:()=>casOpen(title,'rl')});}
+  // a row of fruit machines along the wall, screens lit
+  const scr=new THREE.MeshBasicMaterial({color:0x7ad8ff});for(let i=0;i<5;i++){const z=front+1.8+i*1.2;if(z>back-0.5)break;solid(W/2-0.55,z,0.7,0.9,1.75,0x2a2a35);const s=new THREE.Mesh(new THREE.PlaneGeometry(0.5,0.42),i%2?scr:new THREE.MeshBasicMaterial({color:0xffc94a}));s.position.set(W/2-0.92,1.25,z);s.rotation.y=-Math.PI/2;grp.add(s);
+    if(i===2)EXTRA.spots.push({x:W/2-1.7,z,r:1.1,label:'play the slots',use:()=>casOpen(title,'sl')});}
+  // chandeliers
+  const gold=new THREE.MeshBasicMaterial({color:0xffe6a0});for(const cx of [-W/4,W/4])for(const cz of [front+3,front+7]){if(cz>back)continue;const c=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,8),gold);c.position.set(cx,2.75,cz);grp.add(c);}
+  // a few punters
+  for(let k=0;k<3;k++)person({shirt:pick(shirts),pants:pick(pantsC),skin:pick(skinTones),hair:pick(hairC)},-W/4+(k-1)*0.7,front+2.0,0);};}
+// ---------- put the casinos and gunsmiths into the towns ----------
+{const centres=[];if(typeof WCEN!=='undefined'&&WCEN)centres.push(['w',WCEN]);if(typeof GCEN!=='undefined'&&GCEN)centres.push(['g',GCEN]);centres.push(['p',{x:SQUARE.x,z:SQUARE.z}]);if(typeof CCEN!=='undefined'&&CCEN)centres.push(['c',CCEN]);
+  const used=new Set();const take=(c,minArea,maxD)=>{let best=null,bd=maxD;for(const s of SHOPLIST){if(s.real||used.has(s)||!s.bld||['pub','supermarket','school','gym','hall','casino','fuel'].includes(s.kind)||s.id>=9000)continue;if((s.bld.area||0)<minArea)continue;const d=Math.hypot(s.door.x-c.x,s.door.z-c.z);if(d<bd){bd=d;best=s;}}if(best)used.add(best);return best;};
+  const CASINOS={w:'The Royal Flush',g:'Lucky Lock Casino',p:'Riverside Casino'};
+  for(const [k,c] of centres){if(!CASINOS[k])continue;const s=take(c,90,700);if(!s)continue;const K=SHOP_KINDS.casino;s.kind='casino';s.name=CASINOS[k];s.label=K.label;s.hours=K.hours;s.items=K.items;s.food=null;s.W=16;s.D=14;s.casino=true;
+    const f=s.door;venueSign(f.wx+f.nx*0.14,(f.base||groundY(f.wx,f.wz))+3.5,f.wz+f.nz*0.14,Math.atan2(f.nx,f.nz),5.2,'♠ '+s.name+' ♥','casino');}
+  const GUNS={w:'Castle Arms',g:'Goring Gap Gunsmiths',c:'Cholsey Field Sports',w2:'Thames Valley Shooting Supplies'};let ng=0;
+  for(const [k,c] of centres.concat(centres.filter(q=>q[0]==='w').map(q=>['w2',q[1]]))){if(!GUNS[k])continue;const s=take(c,30,900);if(!s)continue;const i=SHOPLIST.indexOf(s);if(i>=0)SHOPLIST.splice(i,1);
+    const f=s.door,g={kind:'gun',key:'gun'+k,x:f.x,z:f.z,city:{id:'xx'},title:GUNS[k]};g.y=groundY(g.x,g.z);g.m=markerMesh(0x5be3a8,1.3);g.m.position.set(g.x,g.y+1.2,g.z);SHOPS.push(g);ng++;
+    venueSign(f.wx+f.nx*0.14,(f.base||groundY(f.wx,f.wz))+3.4,f.wz+f.nz*0.14,Math.atan2(f.nx,f.nz),4.6,GUNS[k],'gun');}
+  console.log('casinos',SHOPLIST.filter(s=>s.casino).map(s=>s.name),'gunsmiths added',ng);}
+{const _rs=renderShop;renderShop=function(){_rs();if(shopOpen&&shopOpen.title)$('shopTitle').textContent=shopOpen.title;};}
+// ================= jobs and a casino heist =================
+// Ask for a shift in cafés, bakeries, pubs, takeaways and shops: serve customers their orders against the clock, wash pots
+// in a bakery, or take delivery runs from a takeaway (the sat-nav takes you to the door). One shift per place per day.
+// And the big one: the Royal Flush casino vault in Wallingford.
+const JOB={el:null,cur:null,deliv:null};
+{const d=document.createElement('div');d.id='jobPanel';d.style.cssText='position:fixed;inset:0;z-index:61;display:none;align-items:center;justify-content:center;background:rgba(6,4,10,.6);font-family:"Barlow Condensed",system-ui,sans-serif';document.body.appendChild(d);JOB.el=d;}
+function jobShow(html,wire){const d=JOB.el;d.style.display='flex';d.innerHTML=`<div class="cas" style="background:linear-gradient(#1d2a3a,#121a24);border-color:#5BE3A8">${html}</div>`;S.paused=true;document.exitPointerLock&&document.exitPointerLock();if(wire)wire(d);}
+function jobHide(){JOB.el.style.display='none';JOB.el.innerHTML='';S.paused=false;if(typeof save==='function')save();requestLock();}
+const day=()=>Math.floor(S.dayT);
+// ---------- serving: the order comes up, tap the right things before the customer gives up ----------
+function jobServe(shop){const ids=(shop.items||[]).filter(i=>ITEMS[i]);if(ids.length<3){toast('No shifts going here');return;}
+  const J=JOB.cur={kind:'serve',shop,n:0,ok:0,tips:0,t:0,order:null,picked:[]};const N=6;
+  const next=()=>{if(J.n>=N)return finish();J.n++;J.picked=[];const k=1+Math.floor(Math.random()*Math.min(3,ids.length-1)),o=[];while(o.length<k){const i=pick(ids);if(!o.includes(i))o.push(i);}J.order=o;J.t=9+k*2;draw();};
+  const draw=()=>{jobShow(`<div class="top"><h2 style="color:#5BE3A8">Shift at ${shop.name}</h2><div class="bal">Customer ${J.n}/${N} · <b id="jt">${Math.ceil(J.t)}s</b></div></div>
+    <div class="msg" style="color:#fff">“${J.order.map(i=>ITEMS[i].n).join(', and ')}, please.”</div>
+    <div class="rbets" style="margin-top:10px">${ids.map(i=>`<button data-i="${i}" class="${J.picked.includes(i)?'sel':''}">${ITEMS[i].n}</button>`).join('')}</div>
+    <div class="act"><button data-a="give">Hand it over</button></div><div class="small">Served right: ${J.ok} · tips ${fmtGBP(J.tips)}</div>`,
+    d=>{d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=b.dataset.i;J.picked=J.picked.includes(i)?J.picked.filter(x=>x!==i):J.picked.concat(i);draw();});d.querySelector('[data-a=give]').onclick=give;});};
+  const give=()=>{const good=J.order.length===J.picked.length&&J.order.every(i=>J.picked.includes(i));if(good){J.ok++;J.tips=r2(J.tips+(J.t>6?1:0.4)*(0.5+Math.random()));toast('Spot on 👍');}else toast('That’s not what they asked for');next();};
+  const finish=()=>{clearInterval(J.iv);const pay=r2(J.ok*2.6+J.tips);S.money=r2(S.money+pay);(S.jobs||(S.jobs={}))[shop.id]=day();JOB.cur=null;
+    jobShow(`<h2 style="color:#5BE3A8">Shift done</h2><div class="msg">${J.ok} of ${N} orders right. Paid ${fmtGBP(J.ok*2.6)} + ${fmtGBP(J.tips)} tips = <b>${fmtGBP(pay)}</b></div><div class="act"><button data-a="x">Done</button></div>`,d=>d.querySelector('[data-a=x]').onclick=jobHide);};
+  J.iv=setInterval(()=>{if(!JOB.cur)return clearInterval(J.iv);J.t-=0.25;const e=document.getElementById('jt');if(e)e.textContent=Math.max(0,Math.ceil(J.t))+'s';if(J.t<=0){toast('They walked out…');next();}},250);next();}
+// ---------- pot wash: scrub every pan clean before the next batch comes out ----------
+function jobPots(shop){const J=JOB.cur={kind:'pots',shop,t:35,pans:[]};for(let i=0;i<12;i++)J.pans.push(3+Math.floor(Math.random()*3));
+  const draw=()=>{const left=J.pans.filter(p=>p>0).length;jobShow(`<div class="top"><h2 style="color:#5BE3A8">Pot wash · ${shop.name}</h2><div class="bal"><b id="jt">${Math.ceil(J.t)}s</b></div></div>
+    <div class="lab">Tap a dirty tray to scrub it. ${left} left.</div><div class="reels" style="flex-wrap:wrap">${J.pans.map((p,i)=>`<div class="reel" data-p="${i}" style="width:74px;height:74px;font-size:34px;cursor:pointer;background:${p?`rgb(${150-p*20},${120-p*18},${90-p*15})`:'#e9f2f6'}">${p?'🍳':'✨'}</div>`).join('')}</div>`,
+    d=>d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const i=+b.dataset.p;if(J.pans[i]>0){J.pans[i]--;if(J.pans.every(p=>p===0))return finish();draw();}}));};
+  const finish=()=>{clearInterval(J.iv);const done=J.pans.filter(p=>p===0).length,pay=r2(done*1.1+(done===12?4:0));S.money=r2(S.money+pay);(S.jobs||(S.jobs={}))[shop.id]=day();JOB.cur=null;
+    jobShow(`<h2 style="color:#5BE3A8">Shift done</h2><div class="msg">${done} of 12 trays clean${done===12?' — bonus for the lot!':''} Paid <b>${fmtGBP(pay)}</b></div><div class="act"><button data-a="x">Done</button></div>`,d=>d.querySelector('[data-a=x]').onclick=jobHide);};
+  J.iv=setInterval(()=>{if(!JOB.cur)return clearInterval(J.iv);J.t-=0.25;const e=document.getElementById('jt');if(e)e.textContent=Math.max(0,Math.ceil(J.t))+'s';if(J.t<=0)finish();},250);draw();}
+// ---------- delivery runs from a takeaway ----------
+function jobDeliver(shop){const F={x:shop.door.x,z:shop.door.z};const cand=HOMES.list.filter(h=>{const d=Math.hypot(h.x-F.x,h.z-F.z);return d>150&&d<800;});if(!cand.length){toast('No orders right now');return;}
+  const h=pick(cand),dist=Math.hypot(h.x-F.x,h.z-F.z);JOB.deliv={h,shop,t:40+dist/6,pay:r2(4+dist/120)};(S.jobs||(S.jobs={}))[shop.id]=day();
+  setWaypoint(h.x,h.z,'Delivery');toast(`Order up! Take it to ${h.b.num?h.b.num+' ':''}${h.b.roadName||'the house'} — follow the blue line. ${Math.round(JOB.deliv.t)}s for a full tip.`);}
+function updateDelivery(dt){const D=JOB.deliv;if(!D||S.paused)return;D.t-=dt;const F=getFocus();if(Math.hypot(F.x-D.h.x,F.z-D.h.z)<9){const tip=D.t>0?r2(2+Math.random()*4):0;S.money=r2(S.money+D.pay+tip);
+    toast(`Delivered! ${fmtGBP(D.pay)}${tip?` + ${fmtGBP(tip)} tip`:' (late, no tip)'}`);if(typeof sfx==='function')sfx('pickup',player.x,player.z,0.6);clearWaypoint();JOB.deliv=null;save();}}
+{const _u=updateGPS;updateGPS=function(dt){_u(dt);try{updateDelivery(dt);}catch(e){}};}
+// ---------- the job spot inside each place ----------
+const JOB_KINDS={cafe:'serve',bakery:'pots',pub:'serve',deli:'serve',takeaway:'deliver',convenience:'serve',supermarket:'serve',newsagent:'serve'};
+{const _bi=buildInterior;buildInterior=function(shop){const o=_bi(shop);try{const k=JOB_KINDS[shop.kind];if(k&&o){o.spots=o.spots||[];
+    o.spots.push({x:-o.W/2+1.1,z:-o.D/2+1.3,r:1.0,label:k==='deliver'?'do a delivery run':k==='pots'?'work a pot-wash shift':'work a shift',
+      use:()=>{if(S.jobs&&S.jobs[shop.id]===day()){toast('You’ve done your shift here today. Come back tomorrow.');return;}if(k==='deliver'){if(JOB.deliv){toast('Finish the delivery you’ve got first');return;}jobDeliver(shop);}else if(k==='pots')jobPots(shop);else jobServe(shop);}});}
+    if(shop.casino&&shop.name==='The Royal Flush'&&o){o.spots=o.spots||[];o.spots.push({x:o.W/2-1.2,z:o.D/2-1.4,r:1.1,label:'go through the staff door (vault)',use:()=>heistCasino(shop)});}}catch(e){console.warn('jobs',e);}return o;};}
+// ---------- the Royal Flush vault ----------
+function heistCasino(shop){if((S.casHeist||-9)>day()-3){toast('Security is still on high alert. Lie low for a few days.');return;}
+  const armed=WORDER.slice(1).some(w=>(player.ammo[w]||0)>0);if(!armed){toast('You’re not walking in there without a gun.');return;}
+  const code=String(1000+Math.floor(Math.random()*9000));let phase='peek',t=3.5;
+  const draw=()=>jobShow(phase==='peek'?`<h2 style="color:#e8484f">The Royal Flush vault</h2><div class="lab">The manager punches in the code. Remember it…</div><div class="wheel"><b style="background:#111;letter-spacing:10px">${code}</b></div><div class="small" id="jt">${Math.ceil(t)}</div>`
+    :`<h2 style="color:#e8484f">Crack the vault</h2><div class="lab">Type the code before the alarm resets. ${Math.ceil(t)}s</div><div class="chips"><input id="vc" inputmode="numeric" maxlength="4" style="font:inherit;font-size:34px;width:150px;letter-spacing:8px;text-align:center;border-radius:10px;border:2px solid #e8484f;background:#0a0a0a;color:#fff"><button data-a="go">Open</button></div>`,
+    d=>{const go=d.querySelector('[data-a=go]');if(go){const i=d.querySelector('#vc');i.focus();const sub=()=>{clearInterval(iv);if(i.value===code)win();else fail();};go.onclick=sub;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')sub();};}});
+  const iv=setInterval(()=>{t-=0.25;if(phase==='peek'){const e=document.getElementById('jt');if(e)e.textContent=Math.max(0,Math.ceil(t));if(t<=0){phase='crack';t=12;draw();}}else if(t<=0){clearInterval(iv);fail();}},250);
+  const win=()=>{const take=12000+Math.floor(Math.random()*8000);S.money=r2(S.money+take);S.casHeist=day();crime(4,'casino');S.heistsDone=(S.heistsDone||0)+1;
+    jobShow(`<h2 style="color:#5BE3A8">You’re in!</h2><div class="msg">Stacks of chips and cash: <b>${fmtGBP(take)}</b>. The alarms are screaming — get out and lose the police!</div><div class="act"><button data-a="x">Run</button></div>`,d=>d.querySelector('[data-a=x]').onclick=()=>{jobHide();if(typeof leaveShop==='function')leaveShop();});};
+  const fail=()=>{S.casHeist=day();crime(3,'casino');jobShow(`<h2 style="color:#e8484f">Wrong code</h2><div class="msg">The vault locks down and security’s coming. Get out!</div><div class="act"><button data-a="x">Run</button></div>`,d=>d.querySelector('[data-a=x]').onclick=()=>{jobHide();if(typeof leaveShop==='function')leaveShop();});};
+  draw();}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&JOB.el.style.display==='flex'&&!JOB.cur){e.stopPropagation();jobHide();}},true);
 // ================= physics polish: things you can knock over (wheelie bins, fence panels), crash damage you can see
 // (cracked glass, bits flying off), and safety nets so nobody falls through the world or stays stuck inside a building =================
 const PHYS={props:[],debris:[],binGrid:new Map(),fenceGrid:new Map(),knocked:0,rescues:0};
