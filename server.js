@@ -222,14 +222,14 @@ function wsAccept(req, socket) {
 
 // ---------------- the web page ----------------
 let page = null;
-function loadPage() { try { const html = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8'); page = html.replace('<script', '<script>window.LP_SERVER=true;</script><script'); } catch (e) { page = null; } }
+function loadPage() { try { const f = [path.join(PUBLIC, 'index.html'), path.join(__dirname, 'index.html')].find(p => fs.existsSync(p)); const html = fs.readFileSync(f, 'utf8'); page = html.replace('<script', '<script>window.LP_SERVER=true;</script><script'); } catch (e) { page = null; } }
 loadPage();
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok ' + players.size); }
   if (url === '/' || url === '/index.html') {
     if (!page) loadPage();
-    if (!page) { res.writeHead(500, { 'content-type': 'text/plain' }); return res.end('public/index.html is missing'); }
+    if (!page) { res.writeHead(500, { 'content-type': 'text/plain' }); return res.end('index.html is missing: upload it next to server.js or into a public folder'); }
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); return res.end(page);
   }
   const f = path.join(PUBLIC, path.normalize(url).replace(/^([/\\])+/, ''));
