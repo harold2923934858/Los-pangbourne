@@ -3037,7 +3037,7 @@ function buildInterior(shop){const K=SHOP_KINDS[shop.kind],R=srand(shop.id*977+1
     deco(cx,D/2-0.35,len,0.6,0.9,0xbfc2c6);}
   else{const cx=W/2-1.6,cz=D/2-1.9;solid(cx,cz,2.6,0.7,1.0,0x4a5058);deco(cx,cz,2.65,0.75,0.05,0x2b2f33,1.0);solid(W/2-2.9-0.05,(cz+D/2)/2+0.2,0.1,D/2-cz-0.3,1.0,0x4a5058);
     deco(cx+0.7,cz,0.4,0.35,0.22,0x2b2f33,1.05);deco(cx+0.7,cz-0.05,0.32,0.04,0.22,0x58e0a0,1.27);deco(cx-0.6,cz,0.3,0.2,0.08,0x8a8f96,1.05);
-    if(K.layout!=='salon'&&K.layout!=='clothes'&&K.layout!=='optician'&&K.layout!=='gym'&&K.layout!=='school'&&K.layout!=='hall'&&K.layout!=='casino')backShelf(W/2-2.9+0.1,W/2-0.05,K.layout==='books'?'book':K.layout==='wine'?'bottle':null,2.4);
+    if(K.layout!=='salon'&&K.layout!=='clothes'&&K.layout!=='optician'&&K.layout!=='gym'&&K.layout!=='school'&&K.layout!=='hall'&&K.layout!=='casino'&&K.layout!=='club')backShelf(W/2-2.9+0.1,W/2-0.05,K.layout==='books'?'book':K.layout==='wine'?'bottle':null,2.4);
     counter={x:cx,z:cz-0.95};keeperAt={x:cx,z:cz+0.75};}
   // ---- fittings for each kind of shop ----
   const L=K.layout,front=-D/2+1.6,back=D/2-(fullCounter?2.8:2.6);
@@ -3053,7 +3053,7 @@ function buildInterior(shop){const K=SHOP_KINDS[shop.kind],R=srand(shop.id*977+1
   else if(L==='cafe'){for(let x=-W/2+1.6;x<W/2-1.2;x+=2.4)for(let z=front;z<back-0.6;z+=1.9)table(x,z);if(K.fridges)fridges(1,front,front+2);}
   else if(L==='pub'){for(let x=-W/2+1.4;x<-0.5;x+=2.4)for(let z=front;z<back-0.8;z+=2.1)table(x,z);solid(-W/2+0.45,back-0.6,0.9,1.8,1.1,0x5a5048);deco(-W/2+0.5,back-0.6,0.5,1.2,0.6,0x2a1a10,0.15);deco(-W/2+0.5,back-0.6,0.3,0.8,0.25,0xff8a3d,0.2);
     deco(W/2-0.06,front+0.6,0.06,0.5,0.5,0x1c1c1c,1.5);deco(W/2-0.08,front+0.6,0.04,0.34,0.34,0xd9342b,1.58);deco(-W/2+0.05,0,0.06,D-0.4,1.1,0x5a3b28,0);for(let x=-0.8;x<1.2;x+=0.55)deco(x-1.6,D/2-2.1-0.85,0.35,0.35,0.75,0x3b2a1e);layoutExtra('pub',{solid,deco,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
-  else if(L==='super'||L==='gym'||L==='school'||L==='hall'||L==='office'||L==='casino'){layoutExtra(L,{solid,deco,gondola,fridges,wallShelf,goodsZ,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
+  else if(L==='super'||L==='gym'||L==='school'||L==='hall'||L==='office'||L==='casino'||L==='club'){layoutExtra(L,{solid,deco,gondola,fridges,wallShelf,goodsZ,cols,grp,pc},shop,W,D,front,back,R,ox,oz,oy);}
   else if(L==='takeaway'){solid(-W/2+0.35,(front+back)/2,0.5,back-front,0.48,0x7a1f1f);fridges(1,front-0.4,front+1.6);}
   else if(L==='clothes'){for(let x=-W/2+1.8;x<W/2-2.6;x+=2.2){const zc=(front+back)/2,len=back-front-0.6;solid(x,zc,0.5,len,0.06,0x8a8f96,1.55);deco(x,zc-len/2,0.05,0.05,1.6,0x8a8f96);deco(x,zc+len/2,0.05,0.05,1.6,0x8a8f96);
       for(let z=zc-len/2+0.2;z<zc+len/2-0.1;z+=0.14)deco(x,z,0.5,0.05,0.85,[0x2bb3a6,0x1c1c1c,0xe8484f,0xf2f2f2,0x2a4a8a,0x6b8a3a,0xd9a22b][Math.floor(R()*7)],0.7);cols.push(addBox(ox+x-0.3,ox+x+0.3,oz+zc-len/2,oz+zc+len/2,oy-1,oy+1.6,{intr:true}));}
@@ -6293,39 +6293,40 @@ const CAS={el:null,game:'bj',bet:25,from:'cash',bj:null,rl:{bets:[],spinning:fal
 .cas .lab{font-size:16px;opacity:.85;margin-top:6px}.cas .msg{font-size:22px;color:#f2d27a;min-height:30px;margin-top:6px}
 .cas .reels{display:flex;gap:10px;justify-content:center;margin:12px 0}.cas .reel{width:92px;height:110px;border-radius:12px;background:#fdfbf4;color:#111;font-size:58px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -10px 18px rgba(0,0,0,.25)}
 .cas .wheel{font-size:54px;text-align:center;margin:6px 0}.cas .wheel b{display:inline-block;min-width:96px;border-radius:12px;padding:4px 10px}.cas .rbets{display:flex;flex-wrap:wrap;gap:6px}.cas .rbets button.r{background:#a3121f}.cas .rbets button.k{background:#111}
-.cas .rbets button.sel{outline:3px solid #7CF0A4}.cas .small{font-size:15px;opacity:.8;margin-top:8px}`;document.head.appendChild(st);
+.cas .rbets button.sel{outline:3px solid #7CF0A4}.cas .small{font-size:15px;opacity:.8;margin-top:8px}
+#phoneBody .cas .card{width:42px;height:62px;font-size:15px;padding:3px 4px}#phoneBody .cas .row{min-height:66px;gap:4px}#phoneBody .cas .reel{width:62px;height:72px;font-size:38px}#phoneBody .cas .act button,#phoneBody .cas .tabs button,#phoneBody .cas .chips button,#phoneBody .cas .rbets button{font-size:16px;padding:6px 9px}#phoneBody .cas .msg{font-size:18px}#phoneBody .cas h2{font-size:20px}`;document.head.appendChild(st);
  CAS.el=document.createElement('div');CAS.el.id='casino';document.body.appendChild(CAS.el);}
 const casBal=()=>CAS.from==='bank'?(S.bank||0):S.money;
-const casPay=v=>{v=r2(v);if(CAS.from==='bank')S.bank=r2((S.bank||0)+v);else S.money=r2(S.money+v);CAS.net=r2(CAS.net+v);S.casinoNet=r2((S.casinoNet||0)+v);};
+const casPay=(v,src)=>{v=r2(v);src=src||CAS.from;if(src==='bank')S.bank=r2((S.bank||0)+v);else S.money=r2(S.money+v);CAS.net=r2(CAS.net+v);S.casinoNet=r2((S.casinoNet||0)+v);};
 const casTake=v=>{if(casBal()<v){CAS.msg='Not enough '+(CAS.from==='bank'?'in the bank':'cash');return false;}casPay(-v);return true;};
 const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function bjShoe(){const s=[];for(let d=0;d<6;d++)for(const su of SUITS)for(const r of RANKS)s.push({r,su});for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]];}return s;}
 function bjVal(h){let t=0,a=0;for(const c of h){t+=c.r==='A'?11:['J','Q','K'].includes(c.r)?10:+c.r;if(c.r==='A')a++;}while(t>21&&a){t-=10;a--;}return t;}
 function bjDraw(){if(!CAS.shoe||CAS.shoe.length<60)CAS.shoe=bjShoe();return CAS.shoe.pop();}
-function bjDeal(){if(!casTake(CAS.bet))return casRender();const B=CAS.bj={p:[bjDraw(),bjDraw()],d:[bjDraw(),bjDraw()],bet:CAS.bet,done:false,hide:true};CAS.msg='';
+function bjDeal(){if(CAS.bj&&!CAS.bj.done)return;if(!casTake(CAS.bet))return casRender();const B=CAS.bj={p:[bjDraw(),bjDraw()],d:[bjDraw(),bjDraw()],bet:CAS.bet,done:false,hide:true,src:CAS.from};CAS.msg='';
   if(bjVal(B.p)===21||bjVal(B.d)===21)bjEnd();casRender();}
-function bjHit(){const B=CAS.bj;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else if(bjVal(B.p)===21)bjStand();casRender();}
-function bjDouble(){const B=CAS.bj;if(!casTake(B.bet))return casRender();B.bet*=2;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else bjStand();casRender();}
-function bjStand(){const B=CAS.bj;B.hide=false;while(bjVal(B.d)<17)B.d.push(bjDraw());bjEnd();casRender();}
+function bjHit(){const B=CAS.bj;if(!B||B.done)return;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else if(bjVal(B.p)===21)bjStand();casRender();}
+function bjDouble(){const B=CAS.bj;if(B.done||B.p.length!==2)return;const f=CAS.from;CAS.from=B.src;const ok=casTake(B.bet);CAS.from=f;if(!ok)return casRender();B.bet*=2;B.p.push(bjDraw());if(bjVal(B.p)>21)bjEnd();else bjStand();casRender();}
+function bjStand(){const B=CAS.bj;if(!B||B.done)return;B.hide=false;while(bjVal(B.d)<17)B.d.push(bjDraw());bjEnd();casRender();}
 function bjEnd(){const B=CAS.bj;B.hide=false;B.done=true;const p=bjVal(B.p),d=bjVal(B.d),pbj=p===21&&B.p.length===2,dbj=d===21&&B.d.length===2;
-  if(pbj&&!dbj){casPay(B.bet*2.5);CAS.msg=`Blackjack! You win ${fmtGBP(B.bet*1.5)}`;}else if(p>21)CAS.msg='Bust. The house takes it.';else if(dbj&&!pbj)CAS.msg='Dealer has blackjack.';
-  else if(d>21||p>d){casPay(B.bet*2);CAS.msg=`You win ${fmtGBP(B.bet)}!`;}else if(p===d){casPay(B.bet);CAS.msg='Push. Bet returned.';}else CAS.msg=`Dealer wins with ${d}.`;
+  if(pbj&&!dbj){casPay(B.bet*2.5,B.src);CAS.msg=`Blackjack! You win ${fmtGBP(B.bet*1.5)}`;}else if(p>21)CAS.msg='Bust. The house takes it.';else if(dbj&&!pbj)CAS.msg='Dealer has blackjack.';
+  else if(d>21||p>d){casPay(B.bet*2,B.src);CAS.msg=`You win ${fmtGBP(B.bet)}!`;}else if(p===d){casPay(B.bet,B.src);CAS.msg='Push. Bet returned.';}else CAS.msg=`Dealer wins with ${d}.`;
   if(typeof sfx==='function')sfx('pickup',player.x,player.z,0.4);}
 const cardHTML=(c,back)=>back?'<div class="card back"></div>':`<div class="card ${c.su==='♥'||c.su==='♦'?'red':''}"><span>${c.r}${c.su}</span><span>${c.r}${c.su}</span></div>`;
 const RL_RED=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
 const RL_BETS=[['red','Red',2],['black','Black',2],['odd','Odd',2],['even','Even',2],['low','1–18',2],['high','19–36',2],['d1','1st 12',3],['d2','2nd 12',3],['d3','3rd 12',3]];
 function rlWins(b,n){if(n===0)return b==='n0';if(b.startsWith('n'))return +b.slice(1)===n;return b==='red'?RL_RED.has(n):b==='black'?!RL_RED.has(n):b==='odd'?n%2===1:b==='even'?n%2===0:b==='low'?n<=18:b==='high'?n>=19:b==='d1'?n<=12:b==='d2'?n>12&&n<=24:n>24;}
 const rlPays=b=>b.startsWith('n')?36:b[0]==='d'?3:2;
-function rlSpin(){const R=CAS.rl;if(!R.bets.length||R.spinning)return;const total=R.bets.reduce((a,b)=>a+b.amt,0);if(!casTake(total))return casRender();R.spinning=true;CAS.msg='No more bets…';let t=0;
+function rlSpin(){const R=CAS.rl;if(!R.bets.length||R.spinning)return;const total=R.bets.reduce((a,b)=>a+b.amt,0);if(!casTake(total))return casRender();R.spinning=true;R.src=CAS.from;CAS.msg='No more bets…';let t=0;
   const iv=setInterval(()=>{t++;R.show=Math.floor(Math.random()*37);casRender();if(t>18){clearInterval(iv);const n=Math.floor(Math.random()*37);R.show=n;R.last.unshift(n);R.last=R.last.slice(0,10);let won=0;
-    for(const b of R.bets)if(rlWins(b.k,n))won+=b.amt*rlPays(b.k);if(won)casPay(won);CAS.msg=`${n} ${n===0?'green':RL_RED.has(n)?'red':'black'}. `+(won?`You win ${fmtGBP(won)}!`:'No luck this time.');R.bets=[];R.spinning=false;casRender();}},80);}
+    for(const b of R.bets)if(rlWins(b.k,n))won+=b.amt*rlPays(b.k);if(won)casPay(won,R.src);CAS.msg=`${n} ${n===0?'green':RL_RED.has(n)?'red':'black'}. `+(won?`You win ${fmtGBP(won)}!`:'No luck this time.');R.bets=[];R.spinning=false;casRender();}},80);}
 const SL_SYM=['🍒','🍋','🍊','🔔','⭐','7','💎'],SL_W=[30,24,20,12,8,4,2];
 const slPick=()=>{let r=Math.random()*SL_W.reduce((a,b)=>a+b,0);for(let i=0;i<SL_SYM.length;i++){r-=SL_W[i];if(r<0)return SL_SYM[i];}return SL_SYM[0];};
 const SL_PAY={'🍒':5,'🍋':8,'🍊':12,'🔔':20,'⭐':40,'7':100,'💎':250};
-function slSpin(){const L2=CAS.sl;if(L2.spinning)return;if(!casTake(CAS.bet))return casRender();L2.spinning=true;CAS.msg='';const res=[slPick(),slPick(),slPick()];let t=0;
+function slSpin(){const L2=CAS.sl;if(L2.spinning)return;if(!casTake(CAS.bet))return casRender();L2.spinning=true;L2.src=CAS.from;L2.stake=CAS.bet;CAS.msg='';const res=[slPick(),slPick(),slPick()];let t=0;
   const iv=setInterval(()=>{t++;for(let i=0;i<3;i++)L2.reels[i]=t>6+i*5?res[i]:SL_SYM[Math.floor(Math.random()*SL_SYM.length)];casRender();if(t>17){clearInterval(iv);L2.spinning=false;
     let mult=0;if(res[0]===res[1]&&res[1]===res[2])mult=SL_PAY[res[0]];else{const ch=res.filter(s=>s==='🍒').length;if(ch===2)mult=2;else if(ch===1&&res[0]==='🍒')mult=1;}
-    if(mult){casPay(CAS.bet*mult);CAS.msg=mult>=40?`JACKPOT! ${fmtGBP(CAS.bet*mult)}`:`You win ${fmtGBP(CAS.bet*mult)}`;}else CAS.msg='Spin again?';casRender();}},70);}
+    if(mult){casPay(L2.stake*mult,L2.src);CAS.msg=mult>=40?`JACKPOT! ${fmtGBP(L2.stake*mult)}`:`You win ${fmtGBP(L2.stake*mult)}`;}else CAS.msg='Spin again?';casRender();}},70);}
 function casBody(){const g=CAS.game,chips=[5,25,100,500].map(v=>`<button data-chip="${v}" class="${CAS.bet===v?'on':''}">£${v}</button>`).join('');let h='';
   h+=`<div class="tabs">${[['bj','Blackjack'],['rl','Roulette'],['sl','Slots']].map(([k,n])=>`<button data-g="${k}" class="${g===k?'on':''}">${n}</button>`).join('')}</div>`;
   h+=`<div class="chips"><span>Stake:</span>${chips}</div>`;
@@ -6446,6 +6447,132 @@ function heistCasino(shop){if((S.casHeist||-9)>day()-3){toast('Security is still
   const fail=()=>{S.casHeist=day();crime(3,'casino');jobShow(`<h2 style="color:#e8484f">Wrong code</h2><div class="msg">The vault locks down and security’s coming. Get out!</div><div class="act"><button data-a="x">Run</button></div>`,d=>d.querySelector('[data-a=x]').onclick=()=>{jobHide();if(typeof leaveShop==='function')leaveShop();});};
   draw();}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&JOB.el.style.display==='flex'&&!JOB.cur){e.stopPropagation();jobHide();}},true);
+// ================= nightclubs =================
+// Two clubs (Wallingford and Goring): a lit-up dance floor, a DJ booth, a bar, a roped-off VIP area and a crowd dancing.
+// Bouncers on the door won't let you in while the police are after you. Inside: get a drink at the bar, play a DJ set
+// (hit the beats in time for the crowd), or work a bouncer shift checking IDs.
+SHOP_KINDS.club={signs:[],label:'Nightclub',names:['Club'],hours:[18,24],layout:'club',floor:'tile',wall:0x120c1e,uni:0x111111,apron:0x111111,pal:[0xff2fa8,0x2fd8ff,0x9a5bff],
+  items:['cola','water','oj','lemonade'].filter(i=>ITEMS[i])};
+BOARD.club='#1a0a2a';
+const CLUB={rooms:[],t:0};
+{const _le=layoutExtra;layoutExtra=function(L,A,shop,W,D,front,back,R,ox,oz,oy){if(L!=='club')return _le(L,A,shop,W,D,front,back,R,ox,oz,oy);
+  const {solid,deco,grp}=A;const title=shop.name;
+  // the dance floor: a grid of glowing tiles that change colour with the music
+  const tiles=[],cols=[0xff2fa8,0x2fd8ff,0x9a5bff,0xffd23f,0x3dff8a];const fx=0,fz=0.5,n=6,ts=1.0;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const m=new THREE.Mesh(new THREE.BoxGeometry(ts*0.94,0.05,ts*0.94),new THREE.MeshBasicMaterial({color:cols[(i+j)%cols.length]}));m.position.set(fx+(i-n/2+0.5)*ts,0.03,fz+(j-n/2+0.5)*ts);grp.add(m);tiles.push(m);}
+  // DJ booth at the back with decks and a screen
+  solid(0,back-0.2,3.2,1.0,1.1,0x1c1c22);deco(-0.6,back-0.2,0.6,0.6,0.06,0x2a2a2a,1.1);deco(0.6,back-0.2,0.6,0.6,0.06,0x2a2a2a,1.1);
+  const scr=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.6),new THREE.MeshBasicMaterial({color:0x9a5bff}));scr.position.set(0,2.2,D/2-0.08);scr.rotation.y=Math.PI;grp.add(scr);
+  const dj=makePerson({shirt:0x111111,pants:0x1c1c1c,skin:pick(skinTones),hair:pick(hairC),cap:0x111111});dj.g.position.set(0,0,back+0.6);dj.g.rotation.y=Math.PI;grp.add(dj.g);
+  // the bar down one side
+  solid(-W/2+0.7,0,1.0,D*0.55,1.05,0x2a1a10);deco(-W/2+0.7,0,1.05,D*0.55,0.05,0x8a6a3a,1.05);for(let z=-D*0.25;z<D*0.25;z+=0.4)deco(-W/2+0.15,z,0.1,0.1,0.32,[0x3aa655,0xd9a441,0x7a1f1f][Math.floor(R()*3)],1.4);
+  const bar=makePerson({shirt:0x111111,pants:0x111111,skin:pick(skinTones),hair:pick(hairC)});bar.g.position.set(-W/2+0.25,0,0);bar.g.rotation.y=Math.PI/2;grp.add(bar.g);
+  // VIP area behind a rope, with sofas
+  for(let z=front+1;z<front+3.6;z+=0.9)deco(W/2-2.6,z,0.08,0.08,0.9,0xd4af37,0);deco(W/2-2.6,front+2.3,0.04,2.7,0.04,0xb01030,0.8);
+  solid(W/2-0.6,front+2.3,0.9,2.6,0.5,0x3a1030);solid(W/2-1.4,front+3.9,1.8,0.8,0.5,0x3a1030);
+  // lasers and lights
+  const beams=[];for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,9,4),new THREE.MeshBasicMaterial({color:cols[k%cols.length],transparent:true,opacity:0.7}));b.position.set((k-2.5)*1.4,2.6,back);b.rotation.x=1.2;grp.add(b);beams.push(b);}
+  // the crowd
+  const crowd=[];for(let k=0;k<14;k++){const p=makePerson({shirt:pick([0x111111,0xf4f4f2,0xb01030,0x1f3a6b,0x6a2a8a,0xd4af37,0x2a6b6b]),pants:pick([0x111111,0x23272f,0x34507a,0x3a3a3a]),skin:pick(skinTones),hair:pick(hairC)});
+    const x=fx+(R()-0.5)*(n-0.6),z=fz+(R()-0.5)*(n-0.6);p.g.position.set(x,0,z);p.g.rotation.y=R()*TAU;grp.add(p.g);crowd.push({p,ph:R()*TAU,x,z});}
+  CLUB.rooms.push({grp,tiles,beams,crowd,scr,cols});
+  EXTRA.spots.push({x:-W/2+1.7,z:0,r:1.1,label:'get a drink at the bar',use:()=>openBuy()});
+  EXTRA.spots.push({x:0,z:back-1.3,r:1.1,label:'play a DJ set',use:()=>clubDJ(title)});
+  EXTRA.spots.push({x:-W/2+1.3,z:front+0.4,r:1.0,label:'work a bouncer shift',use:()=>clubBouncer(shop)});};}
+// make the room move: tiles flash on the beat, lasers sweep, people dance
+setInterval(()=>{CLUB.t+=0.1;const b=Math.floor(CLUB.t*2.1);for(let i=CLUB.rooms.length-1;i>=0;i--){const r=CLUB.rooms[i];if(!r.grp.parent){CLUB.rooms.splice(i,1);continue;}
+  r.tiles.forEach((m,k)=>m.material.color.setHex(r.cols[(k*7+b)%r.cols.length]));r.beams.forEach((m,k)=>{m.rotation.z=Math.sin(CLUB.t*1.3+k)*0.7;});r.scr.material.color.setHex(r.cols[b%r.cols.length]);
+  for(const c of r.crowd){const s=Math.sin(CLUB.t*6.6+c.ph);c.p.g.position.y=Math.abs(s)*0.08;c.p.armL.rotation.x=-1.2-s*0.8;c.p.armR.rotation.x=-1.2+s*0.8;c.p.g.rotation.y+=0.02*Math.sin(c.ph);}}},100);
+// the bouncers
+{const _es=enterShop;enterShop=function(s){if(s&&s.kind==='club'&&S.wanted>0){toast('Bouncer: “Not tonight, mate. Police are looking for you.”');return;}return _es(s);};}
+// ---------- the DJ set: hit the beat as each light crosses the line ----------
+function clubDJ(title){let t=0,score=0,miss=0,notes=[];for(let i=0;i<28;i++)notes.push({at:1.5+i*0.6+(i%4===3?0.3:0),lane:Math.floor(Math.random()*3),hit:false});
+  jobShow(`<div class="top"><h2 style="color:#ff2fa8">DJ set · ${title}</h2><div class="bal">Crowd <b id="dhype">0%</b></div></div><canvas id="djc" width="420" height="300" style="width:100%;max-width:420px;display:block;margin:8px auto;background:#0b0614;border-radius:12px"></canvas>
+    <div class="act" style="justify-content:center"><button data-l="0">A</button><button data-l="1">S</button><button data-l="2">D</button></div><div class="small">Press A, S or D (or tap) when a light reaches the line.</div>`,d=>{d.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>hit(+b.dataset.l));});
+  const hit=l=>{const n=notes.find(q=>!q.hit&&q.lane===l&&Math.abs(q.at-t)<0.22);if(n){n.hit=true;score++;}else miss++;};
+  const key=e=>{const l={KeyA:0,KeyS:1,KeyD:2}[e.code];if(l!==undefined){e.preventDefault();e.stopPropagation();hit(l);}};addEventListener('keydown',key,true);
+  const t0=performance.now();const loop=()=>{t=(performance.now()-t0)/1000;const c=document.getElementById('djc');if(!c){removeEventListener('keydown',key,true);return;}const g=c.getContext('2d');g.fillStyle='#0b0614';g.fillRect(0,0,420,300);
+    const col=['#ff2fa8','#2fd8ff','#3dff8a'];g.fillStyle='#fff';g.fillRect(0,250,420,3);for(const n of notes){if(n.hit)continue;const y=250-(n.at-t)*220;if(y<-20||y>320)continue;g.fillStyle=col[n.lane];g.beginPath();g.arc(70+n.lane*140,y,18,0,7);g.fill();}
+    const hype=Math.round(100*score/Math.max(1,notes.length));const e=document.getElementById('dhype');if(e)e.textContent=hype+'%';
+    if(t<notes[notes.length-1].at+1.2)requestAnimationFrame(loop);else{removeEventListener('keydown',key,true);const pay=r2(score*4-Math.min(miss,score)*1);S.money=r2(S.money+Math.max(0,pay));
+      jobShow(`<h2 style="color:#ff2fa8">Set over</h2><div class="msg">${hype>=80?'The place went wild!':hype>=50?'Good set.':'Tough crowd.'} You hit ${score} of ${notes.length}. Paid <b>${fmtGBP(Math.max(0,pay))}</b></div><div class="act"><button data-a="x">Done</button></div>`,d=>d.querySelector('[data-a=x]').onclick=jobHide);}};requestAnimationFrame(loop);}
+// ---------- bouncer shift: check IDs, only let in people who are 18 or over ----------
+function clubBouncer(shop){if(S.jobs&&S.jobs[shop.id]===Math.floor(S.dayT)){toast('You’ve done a shift here tonight.');return;}const yr=2026;let n=0,ok=0;const N=8;const FN=['Sam','Alex','Jordan','Priya','Tom','Chloe','Ryan','Ellie','Mo','Jess','Kai','Hannah'],SN=['Hughes','Patel','Brown','Clarke','Ahmed','Wilson','Taylor','Green'];
+  const next=()=>{if(n>=N){const pay=r2(ok*3.2);S.money=r2(S.money+pay);(S.jobs||(S.jobs={}))[shop.id]=Math.floor(S.dayT);
+      return jobShow(`<h2 style="color:#5BE3A8">Shift done</h2><div class="msg">${ok} of ${N} calls right. Paid <b>${fmtGBP(pay)}</b></div><div class="act"><button data-a="x">Done</button></div>`,d=>d.querySelector('[data-a=x]').onclick=jobHide);}
+    n++;const age=Math.random()<0.35?15+Math.floor(Math.random()*3):18+Math.floor(Math.random()*30),bm=1+Math.floor(Math.random()*12),bd=1+Math.floor(Math.random()*28);
+    // born this year minus age, but the birthday might not have come round yet this year (it's December, so nearly always has)
+    const by=yr-age,fake=Math.random()<0.12;const shownYear=fake?by-3:by;const realOk=age>=18;
+    jobShow(`<div class="top"><h2 style="color:#5BE3A8">Door · ${shop.name}</h2><div class="bal">Guest ${n}/${N}</div></div>
+      <div style="background:#f4f1e6;color:#222;border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;gap:14px;align-items:center"><div style="font-size:54px">🪪</div><div><b style="font-size:22px">${pick(FN)} ${pick(SN)}</b><br>Born ${bd} / ${bm} / ${shownYear}${fake?'<br><small style="color:#a33">The photo looks… a bit off. The hologram is printed on.</small>':''}</div></div>
+      <div class="lab">Today is ${new Date(yr,11,7).toLocaleDateString('en-GB')}. Over 18s only.</div><div class="act"><button data-a="in">Let them in</button><button data-a="no">Turn them away</button></div>`,
+      d=>{d.querySelector('[data-a=in]').onclick=()=>{if(realOk&&!fake)ok++;else toast(fake?'That ID was fake…':'They were under 18!');next();};d.querySelector('[data-a=no]').onclick=()=>{if(!realOk||fake)ok++;else toast('They were old enough');next();};});};next();}
+// put the clubs in the towns
+{const cs=[];if(typeof WCEN!=='undefined'&&WCEN)cs.push(['Club Fortress',WCEN]);if(typeof GCEN!=='undefined'&&GCEN)cs.push(['The Lockhouse',GCEN]);
+  for(const [name,c] of cs){let best=null,bd=900;for(const s of SHOPLIST){if(s.real||s.casino||!s.bld||['pub','supermarket','school','gym','hall','casino','club','fuel'].includes(s.kind)||s.id>=9000)continue;if((s.bld.area||0)<100)continue;const d=Math.hypot(s.door.x-c.x,s.door.z-c.z);if(d<bd){bd=d;best=s;}}
+    if(!best)continue;const K=SHOP_KINDS.club;Object.assign(best,{kind:'club',name,label:K.label,hours:K.hours,items:K.items,food:null,W:15,D:14,club:true});const f=best.door;
+    venueSign(f.wx+f.nx*0.15,(f.base||groundY(f.wx,f.wz))+3.6,f.wz+f.nz*0.15,Math.atan2(f.nx,f.nz),4.8,'✦ '+name+' ✦','club');}
+  console.log('clubs',SHOPLIST.filter(s=>s.club).map(s=>s.name));}
+// ================= King Cards: a pack-opening app on the phone =================
+// Like the real pack-ripping apps: pick a pack (each shows its price, the value range and the pull rates), rip it open, and a
+// card flips over. Sell it straight back for its value, or keep it in your Vault and sell it later. The creatures are the
+// game's own (made up, not anyone's real cards) and it's all pretend money from your bank balance.
+const KC={view:'packs',last:null,anim:0,vault:[]};
+try{KC.vault=JSON.parse(localStorage.getItem('lp-kingcards')||'[]');}catch(e){KC.vault=[];}
+const kcSave=()=>{try{localStorage.setItem('lp-kingcards',JSON.stringify(KC.vault.slice(-200)));}catch(e){}};
+const KC_TYPES=[['Ember','#ff6a2f','🔥'],['Tide','#2f8cff','💧'],['Bramble','#3fbf5a','🌿'],['Volt','#ffd21f','⚡'],['Shade','#7a4ad9','🌙'],['Frost','#7fe6ff','❄️'],['Stone','#a8875a','🪨'],['Gale','#c9e8d8','🌪️']];
+const KC_A=['Pip','Snor','Glim','Bram','Zap','Mor','Quill','Fen','Rook','Tum','Vex','Lum','Brisk','Ott','Cind','Hollow','Puddle','Thistle','Spark','Crag'];
+const KC_B=['let','kin','by','ling','wick','ster','paw','fin','horn','tail','moth','gill','fang','bud','crest','wing'];
+// rarities: odds out of 1000 and value ranges (in pounds)
+const KC_R=[{k:'Common',c:'#9aa3ad',v:[0.5,3]},{k:'Uncommon',c:'#5BE38A',v:[3,10]},{k:'Rare',c:'#3d8bff',v:[10,40]},{k:'Holo Rare',c:'#b06bff',v:[40,150]},{k:'Ultra Rare',c:'#ffb02f',v:[150,600]},{k:'Crown Secret',c:'#ff3d6a',v:[600,4000]}];
+const KC_PACKS=[
+  {id:'bronze',n:'Bronze Pack',p:10,odds:[560,300,110,25,4.5,0.5],col:'#b87333'},
+  {id:'silver',n:'Silver Pack',p:50,odds:[0,420,400,140,34,6],col:'#c0c6cc'},
+  {id:'gold',n:'Gold Pack',p:250,odds:[0,0,150,500,300,50],col:'#e6b422'},
+  {id:'royal',n:'Royal Pack',p:1000,odds:[0,0,0,0,600,400],col:'#a3121f'}];
+// the value of each card is drawn so that on average a pack pays back a bit less than it costs, like the real thing
+function kcRoll(P){let r=Math.random()*1000,ri=0;for(let i=0;i<KC_R.length;i++){r-=P.odds[i];if(r<0){ri=i;break;}ri=i;}
+  const R=KC_R[ri],u=Math.pow(Math.random(),2.2),val=r2(R.v[0]+(R.v[1]-R.v[0])*u),t=pick(KC_TYPES),name=pick(KC_A)+pick(KC_B);
+  return {id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name,type:t[0],col:t[1],em:t[2],r:ri,val,hp:30+ri*20+Math.floor(Math.random()*6)*10,seed:Math.floor(Math.random()*1e9),pack:P.n};}
+// card art: a little creature drawn from its seed, so every card looks different
+function kcArt(c,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),R=mulberry(c.seed);
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,c.col);bg.addColorStop(1,'#111');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  if(c.r>=3){for(let i=0;i<14;i++){g.strokeStyle=`hsla(${R()*360},90%,70%,.35)`;g.lineWidth=3;g.beginPath();g.moveTo(R()*w,0);g.lineTo(R()*w,h);g.stroke();}}
+  const cx=w/2,cy=h*0.58,s=Math.min(w,h)*0.3,body=`hsl(${R()*360},60%,${45+R()*20}%)`;g.fillStyle=body;
+  g.beginPath();g.ellipse(cx,cy,s*(0.8+R()*0.4),s*(0.7+R()*0.3),0,0,7);g.fill();// body
+  const ears=R()<0.5;g.beginPath();if(ears){g.moveTo(cx-s*0.6,cy-s*0.5);g.lineTo(cx-s*0.3,cy-s*1.3);g.lineTo(cx-s*0.1,cy-s*0.55);g.moveTo(cx+s*0.6,cy-s*0.5);g.lineTo(cx+s*0.3,cy-s*1.3);g.lineTo(cx+s*0.1,cy-s*0.55);}else{g.ellipse(cx-s*0.55,cy-s*0.75,s*0.25,s*0.3,0,0,7);g.ellipse(cx+s*0.55,cy-s*0.75,s*0.25,s*0.3,0,0,7);}g.fill();
+  if(R()<0.6){g.strokeStyle=body;g.lineWidth=s*0.18;g.lineCap='round';g.beginPath();g.moveTo(cx+s*0.8,cy+s*0.2);g.quadraticCurveTo(cx+s*1.4,cy-s*0.2,cx+s*1.2,cy-s*0.8);g.stroke();}
+  for(const sx of [-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(cx+sx*s*0.3,cy-s*0.15,s*0.2,s*0.24,0,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(cx+sx*s*0.3+s*0.04,cy-s*0.1,s*0.1,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(cx+sx*s*0.3+s*0.08,cy-s*0.15,s*0.035,0,7);g.fill();}
+  g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.arc(cx,cy+s*0.2,s*0.18,0.2,Math.PI-0.2);g.stroke();
+  g.fillStyle='rgba(255,140,160,.5)';for(const sx of [-1,1]){g.beginPath();g.ellipse(cx+sx*s*0.55,cy+s*0.1,s*0.12,s*0.07,0,0,7);g.fill();}
+  return cv.toDataURL();}
+function kcCardHTML(c,big){const R=KC_R[c.r],w=big?220:96,h=big?306:134;return `<div style="width:${w}px;height:${h}px;border-radius:${big?14:8}px;background:${R.c};padding:${big?7:4}px;box-shadow:0 0 ${big&&c.r>=3?28:6}px ${R.c};display:inline-flex;flex-direction:column;color:#111;font-family:'Barlow Condensed',sans-serif;vertical-align:top">
+  <div style="display:flex;justify-content:space-between;font-weight:700;font-size:${big?20:12}px;background:#fdfbf4;border-radius:5px 5px 0 0;padding:0 5px"><span>${c.name}</span><span>${c.hp} HP ${c.em}</span></div>
+  <img src="${kcArt(c,big?200:88,big?170:68)}" style="width:100%;flex:1;object-fit:cover;display:block;min-height:0">
+  <div style="background:#fdfbf4;border-radius:0 0 5px 5px;padding:${big?'4px 6px':'1px 4px'};font-size:${big?16:11}px"><b>${R.k}</b> · ${c.type}<br>Value <b>${fmtGBP(c.val)}</b></div></div>`;}
+function kcRender(){if(!(typeof phoneOpen!=='undefined'&&phoneOpen&&phoneTab==='kingcards'))return;const P=$('phoneBody');const bal=S.bank||0;
+  let h=`<div class="cas" style="width:auto;border-width:2px;padding:10px;background:linear-gradient(#1b1030,#0c0718);border-color:#e6b422"><div class="top"><h2 style="font-size:22px">👑 KING CARDS</h2><div class="bal">Bank <b>${fmtGBP(bal)}</b></div></div>
+    <div class="tabs"><button data-kv="packs" class="${KC.view==='packs'?'on':''}">Packs</button><button data-kv="vault" class="${KC.view==='vault'?'on':''}">Vault (${KC.vault.length})</button></div>`;
+  if(KC.view==='reveal'&&KC.last){const c=KC.last;h+=`<div style="text-align:center;margin:8px 0">${kcCardHTML(c,true)}</div><div class="msg" style="text-align:center">${c.r>=4?'🎉 HUGE PULL! ':c.r>=3?'✨ Nice hit! ':''}${KC_R[c.r].k} · worth ${fmtGBP(c.val)}</div>
+    <div class="act" style="justify-content:center"><button data-k="sell">Sell back for ${fmtGBP(r2(c.val*0.9))}</button><button data-k="keep">Keep in Vault</button></div><div class="small" style="text-align:center">Selling straight away pays 90% of the card's value.</div>`;}
+  else if(KC.view==='vault'){const tot=KC.vault.reduce((a,c)=>a+c.val,0);h+=`<div class="lab">${KC.vault.length} cards · worth ${fmtGBP(tot)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">`+
+    (KC.vault.slice().reverse().map(c=>`<div style="text-align:center">${kcCardHTML(c,false)}<br><button data-sell="${c.id}" style="font:inherit;font-size:14px;margin-top:3px;border:1px solid #e6b422;background:#0c0718;color:#fff;border-radius:6px;padding:2px 6px">Sell ${fmtGBP(r2(c.val*0.9))}</button></div>`).join('')||'<div class="lab">Your Vault is empty. Rip a pack!</div>')+'</div>';}
+  else{h+=KC_PACKS.map(p=>{const ev=p.odds.reduce((a,o,i)=>a+o/1000*(KC_R[i].v[0]+(KC_R[i].v[1]-KC_R[i].v[0])*0.24),0);const lo=KC_R[p.odds.findIndex(o=>o>0)].v[0],hi=KC_R[5].v[1];
+      return `<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px;margin:6px 0"><div style="width:54px;height:76px;border-radius:8px;background:linear-gradient(135deg,${p.col},#111);display:flex;align-items:center;justify-content:center;font-size:28px">👑</div>
+      <div style="flex:1"><b style="font-size:20px">${p.n}</b> <span style="color:#7CF0A4">${fmtGBP(p.p)}</span><div class="small" style="margin:0">Cards worth ${fmtGBP(lo)}–${fmtGBP(hi)}<br>${p.odds.map((o,i)=>o?`<span style="color:${KC_R[i].c}">${KC_R[i].k} ${(o/10).toFixed(o<10?1:0)}%</span>`:'').filter(Boolean).join(' · ')}</div></div>
+      <div class="act" style="margin:0"><button data-rip="${p.id}" ${bal>=p.p&&!KC.anim?'':'disabled'}>Rip</button></div></div>`;}).join('');
+    h+=`<div class="small">Pull rates are shown on every pack. Pretend money only — packs pay back less than they cost on average.</div>`;}
+  if(KC.anim){h+=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:64px">${['👑','✨','💫','🎴'][KC.anim%4]}</div>`;}
+  P.innerHTML=h+'</div>';P.style.position='relative';
+  P.querySelectorAll('[data-kv]').forEach(b=>b.onclick=()=>{KC.view=b.dataset.kv;kcRender();});
+  P.querySelectorAll('[data-rip]').forEach(b=>b.onclick=()=>kcRip(KC_PACKS.find(p=>p.id===b.dataset.rip)));
+  P.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const i=KC.vault.findIndex(c=>c.id===b.dataset.sell);if(i<0)return;const c=KC.vault[i];KC.vault.splice(i,1);S.bank=r2((S.bank||0)+c.val*0.9);kcSave();save();toast(`Sold ${c.name} for ${fmtGBP(r2(c.val*0.9))}`);kcRender();});
+  const k=P.querySelector('[data-k=sell]');if(k)k.onclick=()=>{S.bank=r2((S.bank||0)+KC.last.val*0.9);toast(`Sold for ${fmtGBP(r2(KC.last.val*0.9))}`);KC.last=null;KC.view='packs';save();kcRender();};
+  const kp=P.querySelector('[data-k=keep]');if(kp)kp.onclick=()=>{KC.vault.push(KC.last);kcSave();KC.last=null;KC.view='vault';kcRender();};}
+function kcRip(P){if(KC.anim||(S.bank||0)<P.p)return;if(KC.last){KC.vault.push(KC.last);kcSave();}S.bank=r2(S.bank-P.p);const c=kcRoll(P);KC.anim=1;kcRender();
+  const iv=setInterval(()=>{KC.anim++;kcRender();if(KC.anim>8){clearInterval(iv);KC.anim=0;KC.last=c;KC.view='reveal';S.kcPulls=(S.kcPulls||0)+1;if(c.r>=4&&typeof sfx==='function')sfx('pickup',player.x,player.z,1);save();kcRender();}},110);}
+{const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='kingcards';b.textContent='King Cards';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='kingcards';renderPhone();});}
+ const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab==='kingcards')kcRender();};}
 // ================= physics polish: things you can knock over (wheelie bins, fence panels), crash damage you can see
 // (cracked glass, bits flying off), and safety nets so nobody falls through the world or stays stuck inside a building =================
 const PHYS={props:[],debris:[],binGrid:new Map(),fenceGrid:new Map(),knocked:0,rescues:0};
