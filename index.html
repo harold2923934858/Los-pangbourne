@@ -300,6 +300,7 @@ body.touch #prompt{bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
     <h2 id="pauseName">Ryan Frost</h2>
     <div class="row"><button class="btn" id="resume">Resume</button><button class="btn ghost" id="openMap">Full map</button><button class="btn ghost" id="openSaves">Save / Load</button><button class="btn ghost" id="pauseSettings">Settings</button><button class="btn ghost" id="pauseControls">Controls</button><button class="btn ghost" id="muteBtn">Sound on</button></div>
     <div id="allboard" hidden></div>
+    <div id="linkBox" class="onlineOnly" style="margin:6px 0"><button class="btn ghost" id="linkBtn">Link another device</button><div id="linkOut" class="note" style="margin-top:6px"></div></div>
     <h3>Controls</h3>
     <div id="pauseKeys"></div>
     <h3>Story</h3>
@@ -5167,13 +5168,14 @@ if(false){const lede=document.querySelector('#start .lede');if(lede)lede.textCon
 function netJoin(){const name=($('jname').value||'').trim();if(name.length<2){$('jmsg').textContent='Type a username first (2 to 18 letters).';return;}
   NET.pass=($('jpass')&&$('jpass').value||'').trim();try{localStorage.setItem('lp-name',name);localStorage.setItem('lp-pass',NET.pass);}catch(_){}const go=()=>{NET.on=true;document.body.classList.add('online');$('jmsg').textContent='Connecting…';netConnect(name);};const d=loadChar();if(d){applyCharacters(d);go();}else openCreator(go);}
 function netConnect(name){let ws;try{ws=new WebSocket(netUrl());}catch(e){$('jmsg').textContent='Could not reach the server.';return;}NET.ws=ws;NET.name=name;NET.denied=false;
-  ws.onopen=()=>{let token='';try{token=localStorage.getItem('lp-token-'+name.toLowerCase())||'';}catch(_){}NET.send({t:'hello',name,token,pass:NET.pass||'',look:CHARS.ryan.look});};
+  ws.onopen=()=>{let token='';try{token=localStorage.getItem('lp-token-'+name.toLowerCase())||'';}catch(_){}const link=(($('jlink')&&$('jlink').value)||'').trim();NET.send({t:'hello',name,token,link,pass:NET.pass||'',look:CHARS.ryan.look});};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}netMsg(m);};
   ws.onclose=()=>{const was=NET.ready;NET.ready=false;for(const R of NET.R.values())dropRemote(R);NET.R.clear();if(was){toast('Disconnected from the server. Reconnecting…');setTimeout(()=>{if(!NET.ready)netConnect(NET.name);},3000);}else if($('jmsg')&&!NET.denied)$('jmsg').textContent='The server isn\'t answering. Is it running?';};}
 // ---------- messages from the server ----------
 function netMsg(m){switch(m.t){
+  case 'linkcode':{const el=$('linkOut');if(el)el.innerHTML=`On your other device, open Multiplayer, type the username <b>${NET.name}</b>, and put <b style="font-size:1.5em;letter-spacing:3px">${m.code}</b> in “Link code”. It works once, for ${m.mins} minutes.`;toast('Link code: '+m.code);return;}
   case 'deny':NET.denied=true;if(!NET.ready){NET.on=false;document.body.classList.remove('online');}$('jmsg')&&($('jmsg').textContent=m.why);if(NET.ready){toast(m.why);}NET.ready=false;try{NET.ws.close();}catch(_){}return;
-  case 'welcome':{const first=!S.running;NET.id=m.id;NET.ready=true;NET.bad=m.bad||[];try{localStorage.setItem('lp-token-'+NET.name.toLowerCase(),m.token);}catch(_){}
+  case 'welcome':{if($('jlink'))$('jlink').value='';const first=!S.running;NET.id=m.id;NET.ready=true;NET.bad=m.bad||[];try{localStorage.setItem('lp-token-'+NET.name.toLowerCase(),m.token);}catch(_){}
     if(first)beginGame('net');const P=m.prof;S.money=P.money;S.bank=P.bank;S.str=P.str;S.sta=P.sta;S.inv=P.inv||{};S.ownCar=P.ownCar||null;S.heistDone=!!P.ownCar;NET.sentMoney={c:S.money,b:S.bank};
     if(P.look){CHARS.ryan.look=Object.assign({},HERO_DEFAULT,P.look);setPlayerLook(CUR);}if(P.wardrobe)S.wardrobe=new Set(P.wardrobe);
     CHARS.ryan.name=NET.name;WHO.ryan=NET.name;$('who').textContent=NET.name;
@@ -5337,6 +5339,9 @@ const _drawMini0=drawMini;drawMini=function(){_drawMini0();if(!NET.on||!NET.R.si
     mctx.lineWidth=3;mctx.strokeStyle='#000';mctx.strokeText(R.name,sx,sy-7);mctx.fillStyle=R.col;mctx.fillText(R.name,sx,sy-7);}};
 function netMapDraw(g,W2S,dpr){if(!NET.on)return;for(const R of NET.R.values()){if(!R.buf.length)continue;const [a,b]=W2S(R.x,R.z);g.fillStyle=R.col;g.strokeStyle='#000';g.lineWidth=2*dpr;g.beginPath();g.arc(a,b,6*dpr,0,TAU);g.fill();g.stroke();
   g.font=`700 ${Math.round(13*dpr)}px "Barlow Condensed",sans-serif`;g.textAlign='center';g.lineWidth=3*dpr;g.strokeText(R.name,a,b-10*dpr);g.fillText(R.name,a,b-10*dpr);}}
+// link another device: ask the server for a one-off code to type on the phone or laptop
+{const b=document.getElementById('linkBtn');if(b)b.onclick=()=>{if(!NET.ready){$('linkOut').textContent='Join the online game first — linking is for online players.';return;}NET.send({t:'linkreq'});$('linkOut').textContent='Getting a code…';};
+ const st=document.createElement('style');st.textContent='#linkBox{display:none}body.online #linkBox{display:block}';document.head.appendChild(st);}
 // ================= getting around: GPS, waypoints, map search, favourites, fast travel, taxis, faster vehicles =================
 // ---------- faster cars, a sprint boost, motorbikes and hypercars ----------
 for(const k in SPEC){const s=SPEC[k];if(s.shape==='bus'||s.shape==='tractor')continue;s.max*=1.22;s.acc*=1.25;}
@@ -5589,7 +5594,7 @@ const MP_SERVER_URL='https://los-pangbourne.onrender.com';// the address of the 
 {const card=document.querySelector('#start .card'),row=card&&card.querySelector('.row');
  if(card&&row){const mp=document.createElement('button');mp.className='btn';mp.id='mpBtn';mp.textContent='Multiplayer';row.insertBefore(mp,row.children[1]||null);
    const box=document.createElement('div');box.className='joinrow';box.id='mpbox';box.hidden=true;
-   box.innerHTML=`<h3>Multiplayer</h3><label>Username <input id="jname" maxlength="18" autocomplete="off" placeholder="e.g. Harry"></label><label>Password <input id="jpass" type="password" maxlength="40" autocomplete="off" placeholder="Ask whoever sent you the link"></label>
+   box.innerHTML=`<h3>Multiplayer</h3><label>Username <input id="jname" maxlength="18" autocomplete="off" placeholder="e.g. Harry"></label><label>Password <input id="jpass" type="password" maxlength="40" autocomplete="off" placeholder="Ask whoever sent you the link"></label><label>Link code <input id="jlink" maxlength="8" autocomplete="off" placeholder="Only when adding a second device" style="text-transform:uppercase"></label>
      <div class="row"><button class="btn" id="mpJoin">Join</button><button class="btn ghost" id="mpBack">Back</button></div><p class="note" id="jmsg"></p><p class="note" id="mpHint"></p>`;
    card.insertBefore(box,row.nextSibling);
    try{$('jname').value=localStorage.getItem('lp-name')||'';$('jpass').value=localStorage.getItem('lp-pass')||'';}catch(_){}
@@ -5607,7 +5612,7 @@ const MP_SERVER_URL='https://los-pangbourne.onrender.com';// the address of the 
      if(pass.toUpperCase()!==MP_PASSWORD){$('jmsg').textContent='Wrong password. Ask whoever sent you the link.';return;}
      if(RM.api){roomJoin();return;}
      $('jmsg').textContent=MP_SERVER_URL?'Use the button below to go to the multiplayer server.':'Multiplayer isn\'t reachable from this page without logging in to Claude. Ask for the game\'s server address.';};
-   $('mpJoin').onclick=join;for(const id of ['jname','jpass'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter')join();});}}
+   $('mpJoin').onclick=join;for(const id of ['jname','jpass','jlink'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter')join();});}}
 // ================= people with something to do: groups chatting, phones, dog walkers, bus queues, students, pub smokers, shoppers; panic and 999 calls; floppy falls =================
 const LIFE={groups:[],dogs:[],t:0,lastShot:null,callT:0};
 const SKINS=[0xf1d2b6,0xe0b48f,0xc58c5c,0x8d5a3b,0x5c3a24],HAIRS=[0x141414,0x3b2618,0x8a4a1f,0xd9c27a,0x8f8f8f,0xb0b0b0];
@@ -6523,16 +6528,15 @@ const kcSave=()=>{try{localStorage.setItem('lp-kingcards',JSON.stringify(KC.vaul
 const KC_TYPES=[['Ember','#ff6a2f','🔥'],['Tide','#2f8cff','💧'],['Bramble','#3fbf5a','🌿'],['Volt','#ffd21f','⚡'],['Shade','#7a4ad9','🌙'],['Frost','#7fe6ff','❄️'],['Stone','#a8875a','🪨'],['Gale','#c9e8d8','🌪️']];
 const KC_A=['Pip','Snor','Glim','Bram','Zap','Mor','Quill','Fen','Rook','Tum','Vex','Lum','Brisk','Ott','Cind','Hollow','Puddle','Thistle','Spark','Crag'];
 const KC_B=['let','kin','by','ling','wick','ster','paw','fin','horn','tail','moth','gill','fang','bud','crest','wing'];
-// rarities: odds out of 1000 and value ranges (in pounds)
-const KC_R=[{k:'Common',c:'#9aa3ad',v:[0.5,3]},{k:'Uncommon',c:'#5BE38A',v:[3,10]},{k:'Rare',c:'#3d8bff',v:[10,40]},{k:'Holo Rare',c:'#b06bff',v:[40,150]},{k:'Ultra Rare',c:'#ffb02f',v:[150,600]},{k:'Crown Secret',c:'#ff3d6a',v:[600,4000]}];
-const KC_PACKS=[
-  {id:'bronze',n:'Bronze Pack',p:10,odds:[560,300,110,25,4.5,0.5],col:'#b87333'},
-  {id:'silver',n:'Silver Pack',p:50,odds:[0,420,400,140,34,6],col:'#c0c6cc'},
-  {id:'gold',n:'Gold Pack',p:250,odds:[0,0,150,500,300,50],col:'#e6b422'},
-  {id:'royal',n:'Royal Pack',p:1000,odds:[0,0,0,0,600,400],col:'#a3121f'}];
-// the value of each card is drawn so that on average a pack pays back a bit less than it costs, like the real thing
-function kcRoll(P){let r=Math.random()*1000,ri=0;for(let i=0;i<KC_R.length;i++){r-=P.odds[i];if(r<0){ri=i;break;}ri=i;}
-  const R=KC_R[ri],u=Math.pow(Math.random(),2.2),val=r2(R.v[0]+(R.v[1]-R.v[0])*u),t=pick(KC_TYPES),name=pick(KC_A)+pick(KC_B);
+// rarities: card values are a multiple of the pack's price, and every pack has the same pull rates (out of 1000)
+const KC_R=[{k:'Common',c:'#9aa3ad',m:[0.1,0.6]},{k:'Uncommon',c:'#5BE38A',m:[0.6,1.2]},{k:'Rare',c:'#3d8bff',m:[1.2,3]},{k:'Holo Rare',c:'#b06bff',m:[3,10]},{k:'Ultra Rare',c:'#ffb02f',m:[10,40]},{k:'Crown Secret',c:'#ff3d6a',m:[40,400]}];
+const KC_ODDS=[600,280,100,15,4,1];
+const KC_PACKS=[[0.77,'Penny Pack','#8a8f99'],[1.25,'Pocket Pack','#7a9a7a'],[2.99,'Starter Pack','#5a8a6a'],[5,'Bronze Pack','#b87333'],[7,'Copper Pack','#c96a3a'],[18,'Silver Pack','#c0c6cc'],
+  [50,'Gold Pack','#e6b422'],[100,'Platinum Pack','#d9e2ea'],[150,'Emerald Pack','#2fb36b'],[250,'Sapphire Pack','#2f6bd9'],[500,'Ruby Pack','#c2182b'],[1000,'Royal Pack','#7a1020'],[10000,'Kingmaker Pack','#111111']]
+  .map(([p,n,col])=>({id:'p'+String(p).replace('.','_'),n,p,col,odds:KC_ODDS}));
+// the value of each card is drawn so that on average a pack pays back a bit less than it costs (about 86%), like the real thing
+function kcRoll(P){let r=Math.random()*1000,ri=0;for(let i=0;i<KC_R.length;i++){r-=KC_ODDS[i];if(r<0){ri=i;break;}ri=i;}
+  const R=KC_R[ri],u=Math.pow(Math.random(),2.2),val=Math.max(0.01,r2(P.p*(R.m[0]+(R.m[1]-R.m[0])*u))),t=pick(KC_TYPES),name=pick(KC_A)+pick(KC_B);
   return {id:Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),name,type:t[0],col:t[1],em:t[2],r:ri,val,hp:30+ri*20+Math.floor(Math.random()*6)*10,seed:Math.floor(Math.random()*1e9),pack:P.n};}
 // card art: a little creature drawn from its seed, so every card looks different
 function kcArt(c,w,h){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),R=mulberry(c.seed);
@@ -6557,10 +6561,10 @@ function kcRender(){if(!(typeof phoneOpen!=='undefined'&&phoneOpen&&phoneTab==='
     <div class="act" style="justify-content:center"><button data-k="sell">Sell back for ${fmtGBP(r2(c.val*0.9))}</button><button data-k="keep">Keep in Vault</button></div><div class="small" style="text-align:center">Selling straight away pays 90% of the card's value.</div>`;}
   else if(KC.view==='vault'){const tot=KC.vault.reduce((a,c)=>a+c.val,0);h+=`<div class="lab">${KC.vault.length} cards · worth ${fmtGBP(tot)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">`+
     (KC.vault.slice().reverse().map(c=>`<div style="text-align:center">${kcCardHTML(c,false)}<br><button data-sell="${c.id}" style="font:inherit;font-size:14px;margin-top:3px;border:1px solid #e6b422;background:#0c0718;color:#fff;border-radius:6px;padding:2px 6px">Sell ${fmtGBP(r2(c.val*0.9))}</button></div>`).join('')||'<div class="lab">Your Vault is empty. Rip a pack!</div>')+'</div>';}
-  else{h+=KC_PACKS.map(p=>{const ev=p.odds.reduce((a,o,i)=>a+o/1000*(KC_R[i].v[0]+(KC_R[i].v[1]-KC_R[i].v[0])*0.24),0);const lo=KC_R[p.odds.findIndex(o=>o>0)].v[0],hi=KC_R[5].v[1];
-      return `<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px;margin:6px 0"><div style="width:54px;height:76px;border-radius:8px;background:linear-gradient(135deg,${p.col},#111);display:flex;align-items:center;justify-content:center;font-size:28px">👑</div>
-      <div style="flex:1"><b style="font-size:20px">${p.n}</b> <span style="color:#7CF0A4">${fmtGBP(p.p)}</span><div class="small" style="margin:0">Cards worth ${fmtGBP(lo)}–${fmtGBP(hi)}<br>${p.odds.map((o,i)=>o?`<span style="color:${KC_R[i].c}">${KC_R[i].k} ${(o/10).toFixed(o<10?1:0)}%</span>`:'').filter(Boolean).join(' · ')}</div></div>
-      <div class="act" style="margin:0"><button data-rip="${p.id}" ${bal>=p.p&&!KC.anim?'':'disabled'}>Rip</button></div></div>`;}).join('');
+  else{h+=`<div class="small" style="margin:2px 0 6px">Pull rates for every pack: ${KC_ODDS.map((o,i)=>`<span style="color:${KC_R[i].c}">${KC_R[i].k} ${(o/10).toFixed(o<10?1:0)}%</span>`).join(' · ')}</div>`;
+    h+=KC_PACKS.map(p=>`<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 8px;margin:5px 0"><div style="width:40px;height:56px;border-radius:7px;background:linear-gradient(135deg,${p.col},#111);display:flex;align-items:center;justify-content:center;font-size:22px">👑</div>
+      <div style="flex:1;min-width:0"><b style="font-size:19px">${p.n}</b> <span style="color:#7CF0A4">${fmtGBP(p.p)}</span><div class="small" style="margin:0">Cards worth ${fmtGBP(Math.max(0.01,p.p*0.1))} – ${fmtGBP(p.p*400)}</div></div>
+      <div class="act" style="margin:0"><button data-rip="${p.id}" ${bal>=p.p&&!KC.anim?'':'disabled'}>Rip</button></div></div>`).join('');
     h+=`<div class="small">Pull rates are shown on every pack. Pretend money only — packs pay back less than they cost on average.</div>`;}
   if(KC.anim){h+=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:64px">${['👑','✨','💫','🎴'][KC.anim%4]}</div>`;}
   P.innerHTML=h+'</div>';P.style.position='relative';

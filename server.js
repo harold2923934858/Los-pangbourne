@@ -16,6 +16,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // ---------------- saved profiles ----------------
 const PROFILE_FILE = path.join(DATA_DIR, 'players.json');
 let profiles = {};
+const LINKS = new Map(); // link code -> { key, exp }: lets a second device take over a player for 10 minutes
 try { profiles = JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf8')); } catch (_) { profiles = {}; }
 let dirty = false;
 function saveProfiles() { if (!dirty) return; dirty = false; const tmp = PROFILE_FILE + '.tmp'; fs.writeFile(tmp, JSON.stringify(profiles), err => { if (!err) fs.rename(tmp, PROFILE_FILE, () => {}); }); }
@@ -79,7 +80,11 @@ function onMessage(P, m) {
       if (!CLOUD.ready) return send(P, { t: 'deny', why: 'The server is just waking up. Try again in a few seconds.' });
       const key = name.toLowerCase(); let pr = profiles[key];
       const token = clean(m.token, 64);
-      if (pr && pr.token !== token) return send(P, { t: 'deny', why: `"${name}" is already taken on this server. Pick another name, or play from the device that made it.` });
+      // a link code from the player's other device lets a new phone or laptop take over the same player
+      const link = clean(m.link, 12).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      let linked = false;
+      if (pr && pr.token !== token && link) { const L = LINKS.get(link); if (L && L.key === key && L.exp > now) { LINKS.delete(link); linked = true; } else return send(P, { t: 'deny', why: 'That link code is wrong or has run out. Get a new one from your other device (pause menu > Link another device).' }); }
+      if (pr && pr.token !== token && !linked) return send(P, { t: 'deny', why: `"${name}" is already taken on this server. If it's yours, open the game on your other device, pause, press "Link another device" and type the code here.` });
       if (!pr) { pr = profiles[key] = newProfile(name, crypto.randomBytes(16).toString('hex')); dirty = true; }
       // one copy of each player: a second connection replaces the first
       for (const q of players.values()) if (q !== P && q.key === key) { send(q, { t: 'deny', why: 'You joined from somewhere else.' }); drop(q, true); }
@@ -157,6 +162,11 @@ function onMessage(P, m) {
       const o = { t: 'chat', from: P.name, col: P.col, id: P.id, text };
       if (m.wp && isFinite(m.wp.x) && isFinite(m.wp.z)) o.wp = { x: +m.wp.x, z: +m.wp.z, label: clean(m.wp.label, 40) };
       broadcast(o); return;
+    }
+    case 'linkreq': { // make a one-off code to sign in on another device
+      if (!P.ready) return; for (const [c, L] of LINKS) if (L.exp < now || L.key === P.key) LINKS.delete(c);
+      const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 6; i++) code += abc[crypto.randomInt(abc.length)];
+      LINKS.set(code, { key: P.key, exp: now + 10 * 60 * 1000 }); return send(P, { t: 'linkcode', code, mins: 10 });
     }
     case 'dm': { // a private phone message to one player
       const text = clean(m.text, 200), to = clean(m.to, 24).toLowerCase(); if (!text || !to) return;
