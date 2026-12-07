@@ -1470,13 +1470,21 @@ function gunMesh(id){const g=new THREE.Group();const dark=L(0x1f2124),wood=L(0x6
   return g;}
 
 // ================= people =================
-const GP={torso:new THREE.BoxGeometry(0.66,0.72,0.36),hips:new THREE.BoxGeometry(0.6,0.22,0.34),head:new THREE.BoxGeometry(0.38,0.42,0.4),hair:new THREE.BoxGeometry(0.41,0.13,0.43),leg:new THREE.BoxGeometry(0.25,0.82,0.27),arm:new THREE.BoxGeometry(0.19,0.7,0.21),shoe:new THREE.BoxGeometry(0.26,0.12,0.36),eye:new THREE.BoxGeometry(0.06,0.06,0.02),cap:new THREE.BoxGeometry(0.43,0.1,0.55)};
+function mergeGeosE(list){let n=0;for(const g of list)n+=(g.index?g.index.count:g.attributes.position.count);const pos=[],nor=[],idx=[];let base=0;for(let g of list){g=g.index?g.toNonIndexed():g;const P=g.attributes.position,N=g.attributes.normal;for(let i=0;i<P.count;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N.getX(i),N.getY(i),N.getZ(i));idx.push(base+i);}base+=P.count;}
+  const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));out.setIndex(idx);return out;}
+// rounded boxes: the same proportions as before, with soft edges, so people (and car parts) read as rounded bodies, not blocks
+const RBXC=new Map();
+function RBX(w,h,d,r,seg){r=Math.min(r===undefined?Math.min(w,h,d)*0.42:r,w/2,h/2,d/2);seg=seg||3;const k=[w,h,d,r,seg].map(v=>v.toFixed(3)).join(',');let g=RBXC.get(k);if(g)return g;
+  g=new THREE.BoxGeometry(w,h,d,seg*2,seg*2,seg*2);const P=g.attributes.position,v=new THREE.Vector3(),c=new THREE.Vector3(),ix=w/2-r,iy=h/2-r,iz=d/2-r;
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);c.set(clamp(v.x,-ix,ix),clamp(v.y,-iy,iy),clamp(v.z,-iz,iz));v.sub(c);const l=v.length();if(l>1e-6)v.multiplyScalar(r/l);v.add(c);P.setXYZ(i,v.x,v.y,v.z);}
+  g.computeVertexNormals();g.parameters={width:w,height:h,depth:d};RBXC.set(k,g);return g;}
+const GP={torso:RBX(0.62,0.72,0.34,0.15,2),hips:RBX(0.58,0.24,0.32,0.1,2),head:RBX(0.36,0.42,0.38,0.15,2),hair:RBX(0.4,0.15,0.42,0.07,2),leg:RBX(0.23,0.82,0.25,0.11,2),arm:RBX(0.17,0.7,0.19,0.08,2),shoe:RBX(0.24,0.12,0.36,0.05,2),eye:new THREE.BoxGeometry(0.06,0.06,0.02),cap:RBX(0.42,0.1,0.54,0.04,2),neck:RBX(0.15,0.14,0.15,0.06,2),hand:RBX(0.13,0.15,0.1,0.05,2),nose:RBX(0.06,0.09,0.06,0.025,2)};
 const skinTones=[0xf1c9a5,0xd9a273,0xa86b45,0x7a4a2d,0xe8b896,0xc58c5c],shirts=[0xe24a4a,0x2e86de,0xf5c542,0x10ac84,0xffffff,0x8e44ad,0xff7f50,0x222f3e,0x48dbfb,0xf25f8c,0x9aa66b,0xd6c6a5],pantsC=[0x2d3436,0x34495e,0x576574,0xc8b38a,0x1e3799,0x5d4a3a],hairC=[0x1b1b1b,0x4a2c17,0xc69c5d,0x7a7a7a,0x8b2f1c,0xe0d0a0];
 const eyeMat=L(0x111111);
 function makePerson(o){
   const g=new THREE.Group();g.rotation.order='YXZ';const ms=L(o.shirt),mp=L(o.pants),mk=L(o.skin),mh=L(o.hair),msh=L(o.shoes||0x222222);
   const add=(geo,mat,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(0,y,z||0);m.castShadow=true;g.add(m);return m;};
-  add(GP.torso,ms,1.22);add(GP.hips,mp,0.88);const head=add(GP.head,mk,1.84);add(GP.hair,mh,2.08);
+  add(GP.torso,ms,1.22);add(GP.hips,mp,0.88);add(GP.neck,mk,1.62);const head=add(GP.head,mk,1.84);add(GP.hair,mh,2.06,-0.01);add(GP.nose,mk,1.83,0.2);
   for(const s of [-1,1]){const e=new THREE.Mesh(GP.eye,eyeMat);e.position.set(s*0.09,1.88,0.205);g.add(e);}
   if(o.cap){const c=add(GP.cap,L(o.cap),2.14,0.07);void c;}
   if(o.bun){add(new THREE.BoxGeometry(0.24,0.22,0.22),mh,2.24,-0.1);add(new THREE.BoxGeometry(0.42,0.3,0.12),mh,1.98,-0.2);}
@@ -1484,6 +1492,7 @@ function makePerson(o){
   const legL=limb(GP.leg,mp,-0.16,0.84),legR=limb(GP.leg,mp,0.16,0.84);
   for(const lg of [legL,legR]){const s=new THREE.Mesh(GP.shoe,msh);s.position.set(0,-0.8,0.05);lg.add(s);}
   const armL=limb(GP.arm,ms,-0.44,1.54),armR=limb(GP.arm,ms,0.44,1.54);
+  for(const a of [armL,armR]){const h=new THREE.Mesh(GP.hand,mk);h.position.set(0,-0.74,0.01);a.add(h);}
   const hand=new THREE.Group();hand.position.set(0,-0.66,0.05);armR.add(hand);
   return {g,head,legL,legR,armL,armR,hand,gun:null,gunId:null};}
 function setGun(pr,id){if(pr.gunId===id)return;if(pr.gun){pr.hand.remove(pr.gun);pr.gun=null;}pr.gunId=id;if(id&&id!=='fist'){pr.gun=gunMesh(id);pr.gun.rotation.x=Math.PI/2;pr.hand.add(pr.gun);}}
@@ -1517,7 +1526,7 @@ const SPEC={
   bus:{L:11.4,W:2.5,bh:2.35,ch:0,cl:0,cz:0,max:25,acc:3.2,brake:18,grip:7,steer:0.62,hp:3000,mass:6,name:'Bus',shape:'bus'},
 };
 const carColors=[0xf4f4f2,0xf4f4f2,0xe9e9e6,0xb8bcc2,0xb8bcc2,0x9aa0a6,0x6b7178,0x2b2e33,0x1c1d20,0x1c1d20,0x7f1d1d,0xa32020,0x1e3a5f,0x2c5f8a,0x3b4a3a,0x8a7a5a,0xd9c9a0];
-const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.32,14).rotateZ(Math.PI/2),hubGeo=new THREE.CylinderGeometry(0.22,0.22,0.34,8).rotateZ(Math.PI/2);
+const wheelGeo=new THREE.CylinderGeometry(0.42,0.42,0.3,22).rotateZ(Math.PI/2),hubGeo=(()=>{const parts=[new THREE.CylinderGeometry(0.27,0.27,0.33,18).rotateZ(Math.PI/2)];for(let k=0;k<5;k++){const sp=new THREE.BoxGeometry(0.335,0.05,0.25);sp.rotateX(k*Math.PI*2/5);parts.push(sp);}return mergeGeosE(parts);})();
 const wheelM=L(0x1b1b1b),hubM=L(0xb8bcc4),glassM=new THREE.MeshPhongMaterial({color:0x1d2a38,shininess:110,specular:0x99bbdd}),whiteM=L(0xf4f4f4),darkM=L(0x26282c),burntM=L(0x1a1715);
 const headM=L(0xfff6d5,{emissive:0xfff1c0,emissiveIntensity:0.3}),tailM=L(0x7a0000,{emissive:0xff2020,emissiveIntensity:0.4}),taxiSignM=L(0xffe08a,{emissive:0xffc93c,emissiveIntensity:0.4}),lightGeo=new THREE.BoxGeometry(0.42,0.17,0.06),indGeo=new THREE.BoxGeometry(0.14,0.12,0.07);
 function makeCarMesh(type,color){
@@ -1537,9 +1546,18 @@ function makeCarMesh(type,color){
       const dest=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.32),new THREE.MeshBasicMaterial({map:canvasTex(256,48,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle='#ffb000';g.font='700 30px monospace';g.fillText('136 WALLINGFORD',8,34);})}));dest.position.set(0,base+s.bh-0.32,s.L/2+0.04);body.add(dest);}mesh(new THREE.BoxGeometry(s.W*0.9,1.1,0.06),glassM,0,base+s.bh*0.62,s.L/2+0.01);
     mesh(new THREE.BoxGeometry(s.W*0.94,0.12,s.L*0.94),whiteM,0,base+s.bh+0.06,0);mesh(new THREE.BoxGeometry(0.06,1.9,1.1),glassM,s.W/2+0.01,base+1.05,s.L*0.38);
     const dest=L(0x1c1d20,{emissive:0xffb020,emissiveIntensity:0.5});mesh(new THREE.BoxGeometry(s.W*0.7,0.26,0.07),dest,0,base+s.bh-0.22,s.L/2+0.03);}
-  else{shell=mesh(shellGeo,bodyM,0,base+s.bh/2,0,true);
-    const cabL=s.L*s.cl;mesh(new THREE.BoxGeometry(s.W*0.86,s.ch,cabL),glassM,0,base+s.bh+s.ch/2,s.cz,true);
-    const roofY=base+s.bh+s.ch;mesh(new THREE.BoxGeometry(s.W*0.88,0.08,cabL*0.92),bodyM,0,roofY+0.04,s.cz);
+  else{{const sg=RBX(s.W,s.bh,s.L,Math.min(0.2,s.bh*0.42),3).clone();sg.parameters={width:s.W,height:s.bh,depth:s.L};shell=mesh(sg,bodyM,0,base+s.bh/2,0,true);}
+    const cabL=s.L*s.cl;{const cg=RBX(s.W*0.86,s.ch,cabL,0.12,2).clone(),P=cg.attributes.position;for(let i=0;i<P.count;i++){const t=(P.getY(i)+s.ch/2)/s.ch;P.setX(i,P.getX(i)*(1-0.12*t));P.setZ(i,P.getZ(i)*(1-0.2*t)+(s.shape==='hatch'?-0.04:0)*t);}cg.computeVertexNormals();mesh(cg,glassM,0,base+s.bh+s.ch/2,s.cz,true);}
+    const roofY=base+s.bh+s.ch;mesh(RBX(s.W*0.78,0.08,cabL*0.78,0.04,2),bodyM,0,roofY+0.03,s.cz);
+    // pillars between the windows
+    for(const sx of [-1,1])for(const f of [-0.5,0,0.5]){const pl=mesh(new THREE.BoxGeometry(0.05,s.ch*0.92,0.07),bodyM,sx*s.W*0.405,base+s.bh+s.ch/2,s.cz+f*cabL*0.8);pl.rotation.z=sx*0.06;}
+    // bumpers, grille, sills, door shut lines and wheel arches
+    const trim=L(0x1b1c1f);mesh(RBX(s.W+0.04,0.26,0.24,0.1,2),trim,0,base+0.2,s.L/2-0.04);mesh(RBX(s.W+0.04,0.26,0.24,0.1,2),trim,0,base+0.2,-s.L/2+0.04);
+    mesh(RBX(s.W*0.5,0.16,0.05,0.04,2),trim,0,base+s.bh*0.55,s.L/2+0.005);
+    for(const sx of [-1,1]){mesh(new THREE.BoxGeometry(0.04,0.1,s.L*0.55),trim,sx*(s.W/2+0.005),base+0.1,0);
+      for(const dz of [s.L*0.04,-s.L*0.17])mesh(new THREE.BoxGeometry(0.012,s.bh*0.78,0.012),trim,sx*(s.W/2+0.004),base+s.bh*0.52,dz);
+      mesh(new THREE.BoxGeometry(0.012,0.03,0.14),L(0xc8ccd2),sx*(s.W/2+0.008),base+s.bh*0.72,s.L*0.0);
+      for(const sz of [1,-1]){const ar=new THREE.Mesh(new THREE.CylinderGeometry(0.52,0.52,0.08,16,1,true,0,Math.PI).rotateZ(Math.PI/2),trim);ar.rotation.x=0;ar.position.set(sx*(s.W/2+0.005),0.42,sz*s.L*0.31);ar.rotation.set(0,0,0);body.add(ar);}}
     if(s.shape==='hatch'){mesh(new THREE.BoxGeometry(s.W*0.88,0.08,0.3),bodyM,0,roofY-0.08,s.cz-cabL/2+0.05);}
     if(s.shape==='estate'){mesh(new THREE.BoxGeometry(0.06,0.06,cabL*0.8),darkM,-s.W*0.3,roofY+0.12,s.cz);mesh(new THREE.BoxGeometry(0.06,0.06,cabL*0.8),darkM,s.W*0.3,roofY+0.12,s.cz);}}
   mesh(new THREE.BoxGeometry(s.W+0.06,0.26,s.L+0.16),darkM,0,base+0.06,0);
@@ -1591,7 +1609,7 @@ function makeHero(Lk){const H=Object.assign({},HERO_DEFAULT,Lk||{});
   const M=c=>L(c),skin=M(H.skin),top=M(H.topCol),bot=M(H.bottomCol),shoe=M(H.shoeCol),sole=M(0xf2f2ee),hair=M(H.hairCol),inner=M(H.inner);
   const sc=new THREE.Color(H.skin),dark=M(sc.clone().multiplyScalar(0.72).getHex()),lip=M(sc.clone().lerp(new THREE.Color(0x8a3a3a),0.35).getHex());
   const hc=new THREE.Color(H.hairCol),stub=M(sc.clone().lerp(hc,0.55).getHex());
-  const box=(parent,w,h,d,mat,x,y,z,shadow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x||0,y||0,z||0);if(shadow!==false)m.castShadow=true;parent.add(m);return m;};
+  const box=(parent,w,h,d,mat,x,y,z,shadow)=>{const mn=Math.min(w,h,d);const m=new THREE.Mesh(mn<0.05?new THREE.BoxGeometry(w,h,d):RBX(w,h,d,mn*0.42,mn>0.15?3:2),mat);m.position.set(x||0,y||0,z||0);if(shadow!==false)m.castShadow=true;parent.add(m);return m;};
   // torso and outfit
   const tw=0.64*bw,td=0.34*(0.85+bw*0.15);box(g,tw,0.72,td,top,0,1.22,0);box(g,tw*0.92,0.24,td*0.95,bot,0,0.88,0);box(g,0.16,0.14,0.16,skin,0,1.63,0);
   if(H.top==='hoodie'){box(g,tw*0.78,0.3,0.16,top,0,1.62,-td/2-0.04);box(g,tw*0.55,0.16,0.04,top,0,1.08,td/2+0.02,false);box(g,0.015,0.16,0.015,inner,-0.06,1.44,td/2+0.02,false);box(g,0.015,0.16,0.015,inner,0.06,1.44,td/2+0.02,false);}
@@ -6125,7 +6143,8 @@ function updateCamera(dt,now){
   if(player.mode==='bus'&&S.running&&RIDEB&&RIDEB.seat){busCamera(dt);return;}
   if(!S.running){titleAng+=dt*0.03;const cx=SQUARE.x,cz=SQUARE.z;camera.position.set(cx+Math.sin(titleAng)*330,170,cz+Math.cos(titleAng)*330);camera.lookAt(cx,40,cz);return;}
   const inCar=player.mode==='car';const F=getFocus();let dist,ty;const Z=ZOOM[inCar?'car':'foot'];Z.c+=(Z.t-Z.c)*Math.min(1,7*dt);carCam=inCar&&Z.c<0.1?2:0;
-  if(player.pr&&player.pr.g)player.pr.g.visible=!(!inCar&&Z.c<0.1&&player.alive);
+  // your body shows only when you're on foot (and not in first person); in a car, taxi, bus or train it's hidden
+  if(player.pr&&player.pr.g)player.pr.g.visible=player.mode==='foot'&&!(Z.c<0.1&&player.alive);
   if(inCar&&carCam===2){// bonnet camera: sits above the bonnet looking down the road
     const c=player.car,s=c.spec,q=c.mesh.quaternion;bonF.set(0,0,1).applyQuaternion(q);bonU.set(0,1,0).applyQuaternion(q);
     const fwd=s.shape==='bus'?s.L*0.44:s.shape==='tractor'?0.2:s.L*0.2,up=s.shape==='bus'?s.bh+0.2:s.shape==='tractor'?2.3:s.bh+0.5;
