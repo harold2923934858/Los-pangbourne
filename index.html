@@ -2100,7 +2100,7 @@ function carPhysics(c,dt){
   c.slip=0;
   if(!c.air){
     c.steer=lerp(c.steer,ctl.steer,Math.min(1,(ctl.steer===0?9:5.5)*dt));
-    if(live){const sa=c.steer*0.6*(s.steer||1)*(1-0.62*clamp(Math.abs(vf)/s.max,0,1));let yr=vf*Math.tan(sa)/(Math.min(s.L,6)*0.6);if(ctl.hb)yr*=1.5;if(ctl.thr<0&&vf>8)yr*=0.85;c.h-=yr*dt;
+    if(live){const sa=c.steer*0.6*(s.steer||1)*(1-(c.player?0.72:0.62)*clamp(Math.abs(vf)/s.max,0,1));let yr=vf*Math.tan(sa)/(Math.min(s.L,6)*0.6);if(ctl.hb)yr*=1.5;if(ctl.thr<0&&vf>8)yr*=0.85;c.h-=yr*dt;
       const thr=ctl.thr;
       const dmgK=0.55+0.45*clamp(c.hp/c.maxhp,0,1);
       if(thr>0){if(vf<-0.5)vf+=(s.brake||30)*thr*dt;else vf+=s.acc*dmgK*(1-Math.pow(clamp(vf/s.max,0,1),2))*thr*dt;}
@@ -2363,7 +2363,8 @@ function pickLock(){lockTarget=null;if(player.mode==='car'&&WEAPONS[player.weapo
 function updatePlayer(dt,inp){if(player.mode==='train'||player.mode==='bus')return;
   const P=player,pr=P.pr;if(punchCD>0)punchCD-=dt;
   if(!P.alive){personPhysicsPlayer(dt);return;}
-  if(P.mode==='car'){const c=P.car;c.ctl.thr=inp.iy;c.ctl.steer=inp.ix;c.ctl.hb=inp.hb;P.x=c.x;P.z=c.z;P.y=c.y;
+  if(P.mode==='car'){const c=P.car;// the accelerator is squeezed in over about half a second instead of slammed, so keyboard driving is smooth; brakes are instant
+    {const want=inp.iy,cur=c.ctl.thr>0?c.ctl.thr:0;c.ctl.thr=want<=0?want:Math.min(want,cur+dt*2.2);}c.ctl.steer=inp.ix;c.ctl.hb=inp.hb;P.x=c.x;P.z=c.z;P.y=c.y;
     // petrol: burns faster with your foot down; an empty tank means no power
     {const sp=Math.hypot(c.vx,c.vz),fwd=c.vx*Math.sin(c.h)+c.vz*Math.cos(c.h);if(c.fuel>0&&!c.dead){const was=c.fuel;c.fuel=Math.max(0,c.fuel-(sp*dt*(0.6+0.5*Math.abs(inp.iy))*c.tank/8000+dt*0.004));
         if(was>c.tank*0.12&&c.fuel<=c.tank*0.12)toast('Low on petrol. Look for a petrol station (amber squares on the map)');if(c.fuel<=0)toast('Out of petrol! Push on to a pump, use a jerry can, or call roadside assistance (Tab)');}
@@ -5404,11 +5405,11 @@ function netMapDraw(g,W2S,dpr){if(!NET.on)return;for(const R of NET.R.values()){
  const st=document.createElement('style');st.textContent='#linkBox{display:none}body.online #linkBox{display:block}';document.head.appendChild(st);}
 // ================= getting around: GPS, waypoints, map search, favourites, fast travel, taxis, faster vehicles =================
 // ---------- faster cars, a sprint boost, motorbikes and hypercars ----------
-for(const k in SPEC){const s=SPEC[k];if(s.shape==='bus'||s.shape==='tractor')continue;s.max*=1.22;s.acc*=1.25;}
+for(const k in SPEC){const s=SPEC[k];if(s.shape==='bus'||s.shape==='tractor')continue;s.acc*=1.1;}// (top speeds left at their real-ish values: the old 22% boost made cars too quick to handle)
 Object.assign(SPEC,{
-  hyper:{L:4.6,W:2.1,bh:0.46,ch:0.4,cl:0.32,cz:-0.45,max:108,acc:30,brake:48,grip:10.6,steer:1.12,hp:760,mass:0.95,name:'Hypercar'},
-  gt:{L:4.7,W:2.0,bh:0.52,ch:0.45,cl:0.38,cz:-0.4,max:96,acc:24,brake:44,grip:10,steer:1.1,hp:820,mass:1.05,name:'Grand tourer',shape:'hatch'},
-  bike:{L:2.15,W:0.78,bh:0.55,ch:0,cl:0,cz:0,max:88,acc:27,brake:40,grip:9.6,steer:1.35,hp:420,mass:0.35,name:'Motorbike',shape:'bike'}});
+  hyper:{L:4.6,W:2.1,bh:0.46,ch:0.4,cl:0.32,cz:-0.45,max:85,acc:26,brake:48,grip:10.6,steer:1.12,hp:760,mass:0.95,name:'Hypercar'},
+  gt:{L:4.7,W:2.0,bh:0.52,ch:0.45,cl:0.38,cz:-0.4,max:75,acc:21,brake:44,grip:10,steer:1.1,hp:820,mass:1.05,name:'Grand tourer',shape:'hatch'},
+  bike:{L:2.15,W:0.78,bh:0.55,ch:0,cl:0,cz:0,max:68,acc:22,brake:40,grip:9.6,steer:1.35,hp:420,mass:0.35,name:'Motorbike',shape:'bike'}});
 const _makeCarMesh0=makeCarMesh;
 makeCarMesh=function(type,color){if(!SPEC[type]||SPEC[type].shape!=='bike')return _makeCarMesh0(type,color);
   const g=new THREE.Group();g.rotation.order='YXZ';const body=new THREE.Group();g.add(body);const col=color!==undefined?color:pick([0xd9342b,0x1c1d20,0x2a6fdb,0xf2c230,0x2fa37a,0xf4f4f2]);
@@ -6584,6 +6585,7 @@ function clubBouncer(shop){if(S.jobs&&S.jobs[shop.id]===Math.floor(S.dayT)){toas
 // game's own (made up, not anyone's real cards) and it's all pretend money from your bank balance.
 const KC={view:'packs',last:null,anim:0,vault:[]};
 try{KC.vault=JSON.parse(localStorage.getItem('lp-kingcards')||'[]');}catch(e){KC.vault=[];}
+{const st=document.createElement('style');st.textContent='@keyframes kcPulse{from{transform:scale(1)}to{transform:scale(1.04)}}';document.head.appendChild(st);}
 const kcSave=()=>{try{localStorage.setItem('lp-kingcards',JSON.stringify(KC.vault.slice(-200)));}catch(e){}};
 const KC_TYPES=[['Ember','#ff6a2f','🔥'],['Tide','#2f8cff','💧'],['Bramble','#3fbf5a','🌿'],['Volt','#ffd21f','⚡'],['Shade','#7a4ad9','🌙'],['Frost','#7fe6ff','❄️'],['Stone','#a8875a','🪨'],['Gale','#c9e8d8','🌪️']];
 const KC_A=['Pip','Snor','Glim','Bram','Zap','Mor','Quill','Fen','Rook','Tum','Vex','Lum','Brisk','Ott','Cind','Hollow','Puddle','Thistle','Spark','Crag'];
@@ -6617,24 +6619,45 @@ function kcCardHTML(c,big){const R=KC_R[c.r],w=big?220:96,h=big?306:134;return `
 function kcRender(){if(!(typeof phoneOpen!=='undefined'&&phoneOpen&&phoneTab==='kingcards'))return;const P=$('phoneBody');const bal=S.bank||0;
   let h=`<div class="cas" style="width:auto;border-width:2px;padding:10px;background:linear-gradient(#1b1030,#0c0718);border-color:#e6b422"><div class="top"><h2 style="font-size:22px">👑 KING CARDS</h2><div class="bal">Bank <b>${fmtGBP(bal)}</b></div></div>
     <div class="tabs"><button data-kv="packs" class="${KC.view==='packs'?'on':''}">Packs</button><button data-kv="vault" class="${KC.view==='vault'?'on':''}">Vault (${KC.vault.length})</button></div>`;
-  if(KC.view==='reveal'&&KC.last){const c=KC.last;h+=`<div style="text-align:center;margin:8px 0">${kcCardHTML(c,true)}</div><div class="msg" style="text-align:center">${c.r>=4?'🎉 HUGE PULL! ':c.r>=3?'✨ Nice hit! ':''}${KC_R[c.r].k} · worth ${fmtGBP(c.val)}</div>
+  const PK=KC.sel;
+  if((KC.view==='pick'||KC.view==='rip')&&PK){const bought=KC.view==='rip';
+    h+=`<div style="text-align:center;margin:6px 0"><div id="kcPack" style="position:relative;display:inline-block;width:190px;height:270px;border-radius:14px;background:linear-gradient(150deg,${PK.col},#111 75%);box-shadow:0 10px 30px rgba(0,0,0,.6);overflow:hidden;touch-action:none;user-select:none">
+      <div style="position:absolute;left:0;right:0;top:0;height:46px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 6px,rgba(255,255,255,.05) 6px 12px);border-bottom:2px dashed rgba(255,255,255,.6)"></div>
+      <div id="kcTear" style="position:absolute;left:0;top:0;height:46px;width:0;background:rgba(255,240,180,.55)"></div>
+      <div style="position:absolute;top:80px;left:0;right:0;font-size:64px">👑</div><div style="position:absolute;bottom:18px;left:0;right:0;font-family:Anton,sans-serif;font-size:22px;letter-spacing:1px;color:#f2d27a">${PK.n.toUpperCase()}</div>
+      <div style="position:absolute;bottom:4px;left:0;right:0;font-size:13px;opacity:.8">KING CARDS · ${fmtGBP(PK.p)}</div></div></div>`;
+    if(bought)h+=`<div class="msg" style="text-align:center">Swipe across the top of the pack to rip it open ➜</div>`;
+    else h+=`<div class="small" style="text-align:center">Cards worth ${fmtGBP(Math.max(0.01,PK.p*0.1))} – ${fmtGBP(PK.p*400)} · ${KC_ODDS.map((o,i)=>`<span style="color:${KC_R[i].c}">${KC_R[i].k} ${(o/10).toFixed(o<10?1:0)}%</span>`).join(' · ')}</div>
+      <div class="act" style="justify-content:center"><button data-k="buy" ${bal>=PK.p?'':'disabled'}>Buy &amp; open · ${fmtGBP(PK.p)}</button><button data-k="back" style="background:#333;color:#fff">Choose another</button></div>${bal<PK.p?'<div class="small" style="text-align:center">Not enough in the bank.</div>':''}`;}
+  else if(KC.view==='flip'&&KC.pending){h+=`<div style="text-align:center;margin:8px 0"><div data-k="flip" style="display:inline-block;width:220px;height:306px;border-radius:14px;cursor:pointer;background:repeating-linear-gradient(45deg,#3a1060 0 10px,#24083d 10px 20px);border:6px solid #e6b422;box-shadow:0 0 24px #e6b422;display:inline-flex;align-items:center;justify-content:center;font-size:70px;animation:kcPulse 1s infinite alternate">👑</div></div><div class="msg" style="text-align:center">Tap the card to flip it</div>`;}
+  else   if(KC.view==='reveal'&&KC.last){const c=KC.last;h+=`<div style="text-align:center;margin:8px 0">${kcCardHTML(c,true)}</div><div class="msg" style="text-align:center">${c.r>=4?'🎉 HUGE PULL! ':c.r>=3?'✨ Nice hit! ':''}${KC_R[c.r].k} · worth ${fmtGBP(c.val)}</div>
     <div class="act" style="justify-content:center"><button data-k="sell">Sell back for ${fmtGBP(r2(c.val*0.9))}</button><button data-k="keep">Keep in Vault</button></div><div class="small" style="text-align:center">Selling straight away pays 90% of the card's value.</div>`;}
   else if(KC.view==='vault'){const tot=KC.vault.reduce((a,c)=>a+c.val,0);h+=`<div class="lab">${KC.vault.length} cards · worth ${fmtGBP(tot)}</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">`+
     (KC.vault.slice().reverse().map(c=>`<div style="text-align:center">${kcCardHTML(c,false)}<br><button data-sell="${c.id}" style="font:inherit;font-size:14px;margin-top:3px;border:1px solid #e6b422;background:#0c0718;color:#fff;border-radius:6px;padding:2px 6px">Sell ${fmtGBP(r2(c.val*0.9))}</button></div>`).join('')||'<div class="lab">Your Vault is empty. Rip a pack!</div>')+'</div>';}
   else{h+=`<div class="small" style="margin:2px 0 6px">Pull rates for every pack: ${KC_ODDS.map((o,i)=>`<span style="color:${KC_R[i].c}">${KC_R[i].k} ${(o/10).toFixed(o<10?1:0)}%</span>`).join(' · ')}</div>`;
     h+=KC_PACKS.map(p=>`<div style="display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 8px;margin:5px 0"><div style="width:40px;height:56px;border-radius:7px;background:linear-gradient(135deg,${p.col},#111);display:flex;align-items:center;justify-content:center;font-size:22px">👑</div>
       <div style="flex:1;min-width:0"><b style="font-size:19px">${p.n}</b> <span style="color:#7CF0A4">${fmtGBP(p.p)}</span><div class="small" style="margin:0">Cards worth ${fmtGBP(Math.max(0.01,p.p*0.1))} – ${fmtGBP(p.p*400)}</div></div>
-      <div class="act" style="margin:0"><button data-rip="${p.id}" ${bal>=p.p&&!KC.anim?'':'disabled'}>Rip</button></div></div>`).join('');
+      <div class="act" style="margin:0"><button data-pick="${p.id}">Choose</button></div></div>`).join('');
     h+=`<div class="small">Pull rates are shown on every pack. Pretend money only — packs pay back less than they cost on average.</div>`;}
   if(KC.anim){h+=`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-size:64px">${['👑','✨','💫','🎴'][KC.anim%4]}</div>`;}
   P.innerHTML=h+'</div>';P.style.position='relative';
   P.querySelectorAll('[data-kv]').forEach(b=>b.onclick=()=>{KC.view=b.dataset.kv;kcRender();});
-  P.querySelectorAll('[data-rip]').forEach(b=>b.onclick=()=>kcRip(KC_PACKS.find(p=>p.id===b.dataset.rip)));
+  P.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{KC.sel=KC_PACKS.find(p=>p.id===b.dataset.pick);KC.view='pick';kcRender();});
+  const bk=P.querySelector('[data-k=back]');if(bk)bk.onclick=()=>{KC.view='packs';KC.sel=null;kcRender();};
+  const by=P.querySelector('[data-k=buy]');if(by)by.onclick=()=>kcBuy(KC.sel);
+  const fl=P.querySelector('[data-k=flip]');if(fl)fl.onclick=()=>{KC.last=KC.pending;KC.pending=null;KC.view='reveal';S.kcPulls=(S.kcPulls||0)+1;if(KC.last.r>=4&&typeof sfx==='function')sfx('pickup',player.x,player.z,1);save();kcRender();};
+  const pk=P.querySelector('#kcPack');if(pk&&KC.view==='rip'){let x0=null,best=0;const tear=P.querySelector('#kcTear');
+    const pos=e=>{const r=pk.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};};
+    pk.onpointerdown=e=>{const q=pos(e);if(q.y<0.35){x0=q.x;pk.setPointerCapture(e.pointerId);}};
+    pk.onpointermove=e=>{if(x0===null)return;const q=pos(e);best=Math.max(best,q.x-x0);tear.style.width=clamp(best,0,1)*100+'%';if(best>0.7){x0=null;kcTorn();}};
+    pk.onpointerup=pk.onpointercancel=()=>{x0=null;};}
   P.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const i=KC.vault.findIndex(c=>c.id===b.dataset.sell);if(i<0)return;const c=KC.vault[i];KC.vault.splice(i,1);S.bank=r2((S.bank||0)+c.val*0.9);kcSave();save();toast(`Sold ${c.name} for ${fmtGBP(r2(c.val*0.9))}`);kcRender();});
   const k=P.querySelector('[data-k=sell]');if(k)k.onclick=()=>{S.bank=r2((S.bank||0)+KC.last.val*0.9);toast(`Sold for ${fmtGBP(r2(KC.last.val*0.9))}`);KC.last=null;KC.view='packs';save();kcRender();};
   const kp=P.querySelector('[data-k=keep]');if(kp)kp.onclick=()=>{KC.vault.push(KC.last);kcSave();KC.last=null;KC.view='vault';kcRender();};}
-function kcRip(P){if(KC.anim||(S.bank||0)<P.p)return;if(KC.last){KC.vault.push(KC.last);kcSave();}S.bank=r2(S.bank-P.p);const c=kcRoll(P);KC.anim=1;kcRender();
-  const iv=setInterval(()=>{KC.anim++;kcRender();if(KC.anim>8){clearInterval(iv);KC.anim=0;KC.last=c;KC.view='reveal';S.kcPulls=(S.kcPulls||0)+1;if(c.r>=4&&typeof sfx==='function')sfx('pickup',player.x,player.z,1);save();kcRender();}},110);}
+function kcBuy(P){if(!P||(S.bank||0)<P.p)return;if(KC.last){KC.vault.push(KC.last);kcSave();KC.last=null;}if(KC.pending){KC.vault.push(KC.pending);kcSave();}
+  S.bank=r2(S.bank-P.p);KC.pending=kcRoll(P);KC.view='rip';save();kcRender();}
+function kcTorn(){if(typeof sfx==='function')sfx('hit',player.x,player.z,0.4);KC.anim=1;kcRender();const iv=setInterval(()=>{KC.anim++;kcRender();if(KC.anim>6){clearInterval(iv);KC.anim=0;KC.view='flip';kcRender();}},90);}
+function kcRip(P){kcBuy(P);if(KC.view==='rip')kcTorn();}
 {const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='kingcards';b.textContent='King Cards';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='kingcards';renderPhone();});}
  const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab==='kingcards')kcRender();};}
 // ================= lamp posts you can knock down =================
