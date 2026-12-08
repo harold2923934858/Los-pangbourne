@@ -830,7 +830,7 @@ function gridMesh(nx,nz,x0,z0,cs,H,skipFn){const g=new THREE.PlaneGeometry(nx*cs
 if(REG.ok){for(const t of TILES)gridMesh(t.NX,t.NZ,t.box[0],t.box[2],TGS,t.HG);gridMesh(CNX,CNZ,CX0,CZ0,CGS,CHG,(x,z)=>inMain(x,z,-2)||inTile(x,z,-2));}
 
 
-;await LOADY(1/62,'Laying out the Thames valley');
+;await LOADY(1/63,'Laying out the Thames valley');
 // ================= colliders (spatial hash) =================
 const colliders=[],CH=new Map(),CHS=32;let qid=0;
 function hashAdd(o,x0,x1,z0,z1){for(let i=Math.floor(x0/CHS);i<=Math.floor(x1/CHS);i++)for(let j=Math.floor(z0/CHS);j<=Math.floor(z1/CHS);j++){const k=rkey(i,j);let a=CH.get(k);if(!a){a=[];CH.set(k,a);}a.push(o);}}
@@ -1536,7 +1536,7 @@ inst(new THREE.SphereGeometry(0.22,12,8).translate(0,5.15,0),beaconMat,zBeacons,
 inst(mergeGeos([CY(0.05,0.05,2.8,6,0,1.4,0),BX(0.06,0.5,0.45,0,2.55,0.22)]),L(0xf2f2f2),props.busflag,(p,d)=>{d.position.set(p.x,p.y,p.z);d.rotation.set(0,p.a,0);d.scale.set(1,1,1);});
 function updateBeacons(){beaconMat.emissiveIntensity=(performance.now()%1100)<550?2.2:0.1;}
 
-;await LOADY(2/62,'Building Pangbourne, Goring, Cholsey and Wallingford');
+;await LOADY(2/63,'Building Pangbourne, Goring, Cholsey and Wallingford');
 // ================= while it loads: fly round the places that are already built =================
 // As soon as the towns exist (they're built first), the loading screen turns into a slow camera tour of real places in the
 // game - Wallingford Bridge, the Market Place, Pangbourne, Whitchurch Bridge, Goring, the Thames - while the rest of the
@@ -1563,7 +1563,7 @@ window.LOADRENDER=()=>{try{const L=document.getElementById('loading');if(!L||!LC
     if(renderer.getSize){camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();}
     renderer.setRenderTarget&&renderer.setRenderTarget(null);renderer.render(scene,camera);}catch(e){console.warn('loading tour off',e);window.LOADRENDER=null;}};
 
-;await LOADY(3/62,'Warming up the cameras');
+;await LOADY(3/63,'Warming up the cameras');
 // ================= particles =================
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,1,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.45,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
 const PCOUNT=isTouch?160:260,parts=[];let pIdx=0;
@@ -1834,7 +1834,7 @@ function makeHero(Lk){const H=Object.assign({},HERO_DEFAULT,Lk||{});
   g.scale.setScalar(H.height||1);
   return {g,head,legL,legR,armL,armR,hand,gun:null,gunId:null};}
 
-;await LOADY(4/62,'Making the cars');
+;await LOADY(4/63,'Making the cars');
 // ================= real-looking people: Quaternius' Universal Base Characters (CC0), dressed by the game =================
 // Every person (the four main characters and all the townsfolk) is a proper skinned 3D body with a real face, eyes and
 // hairstyle. The bodies come in underwear, so the game paints the clothes on in the shader: a top (t-shirt, long sleeves,
@@ -1977,7 +1977,7 @@ if(typeof previewLoop==='function'){const _pl=previewLoop;previewLoop=function()
   for(const p of P){if(/ubc(Body|Hair)/.test(p.cacheKey||'')&&p.diagnostics&&p.diagnostics.runnable===false){console.warn('character shader failed; using simple figures');UBC.broken=true;}}}catch(e){}
   if(UBC.broken){for(const pr of UBC.list)ubcLod(pr,false);UBC.list.length=0;UBC.ok=false;clearInterval(chk);}if(checks>20)clearInterval(chk);},3000);}
 
-;await LOADY(5/62,'Dressing the townsfolk');
+;await LOADY(5/63,'Dressing the townsfolk');
 // ================= motion-captured animation for everyone: Quaternius' Universal Animation Library (CC0) =================
 // The real bodies now play proper animations instead of copying the old figure's swinging limbs: idling with weight shifts,
 // talking with their hands, walking, jogging and sprinting at exactly the speed they're moving, aiming and firing a pistol,
@@ -2054,7 +2054,7 @@ if(typeof spawnGroup==='function'){const _sg=spawnGroup;spawnGroup=function(sp){
 {const _ah=ubcAttach;ubcAttach=function(pr,sex,look){const r=_ah(pr,sex,look);if(pr.skin)pr.skin.sex=sex;return r;};}
 if(typeof previewLoop==='function'){const _pl=previewLoop;previewLoop=function(){try{if(CR&&CR.model&&CR.model.skin&&!CR.model.forceAnim)CR.model.forceAnim='Idle_Loop';}catch(e){}_pl();};}
 
-;await LOADY(6/62,'Dressing the townsfolk');
+;await LOADY(6/63,'Dressing the townsfolk');
 // ================= game state =================
 const G=20;
 const player={kind:'player',x:0,z:0,y:0,h:0,vx:0,vz:0,vy:0,hp:100,maxhp:100,armor:0,alive:true,mode:'foot',car:null,anim:0,
@@ -2250,7 +2250,7 @@ for(const s of pumpSpots){const g=new THREE.Group();g.position.set(s.x,s.y,s.z);
 // cars in the parking lot
 for(const s of lotSpots){const c=newCar(pick(['hatch','hatch','estate','sedan','coupe','van','pickup','hatch','estate',Math.random()<0.3?'sports':'hatch']),s.x,s.z,s.h);c.keep=true;}
 
-;await LOADY(7/62,'Polishing the details');
+;await LOADY(7/63,'Polishing the details');
 var GRIPK=1;// road grip: lowered on wet or snowy roads by 34-cars
 // ================= vehicle physics =================
 const _cl2=[];
@@ -2608,7 +2608,7 @@ function updateWanted(dt){if(S.wanted<=0||!player.alive||S.frozen>0){$('stars').
   else if(player.mode==='foot'){let close=false;for(const p of people)if(p.kind==='cop'&&p.alive&&p.state!=='down'&&dist2(p.x,p.z,player.x,player.z)<3.2)close=true;if(close&&Math.hypot(player.vx,player.vz)<5)S.bustT+=dt*(S.wanted<=2?1:0.6);else S.bustT=Math.max(0,S.bustT-dt*0.5);}
   if(S.bustT>2.2){S.bustT=0;busted();}}
 
-;await LOADY(8/62,'Polishing the details');
+;await LOADY(8/63,'Polishing the details');
 // ================= markers =================
 const markerMeshes=[];
 const markGeo=new THREE.CylinderGeometry(1,1,1,24,1,true);
@@ -2760,7 +2760,7 @@ function updateRobbery(dt){HOUSE.m.rotation.y+=dt;if(S.robCD>0){S.robCD-=dt;HOUS
 // Whitchurch toll bridge
 function updateToll(dt){if(S.tollCD>0){S.tollCD-=dt;return;}if(!TOLL||player.mode!=='car')return;if(dist2(player.car.x,player.car.z,TOLL.gx,TOLL.gz)<7*7){S.tollCD=20;if(S.money>0)S.money-=1;toast('Whitchurch toll bridge: £1');}}
 
-;await LOADY(9/62,'Polishing the details');
+;await LOADY(9/63,'Polishing the details');
 // ================= character creator =================
 const CHAR_KEY='lospang-character';
 function loadChar(){try{const d=JSON.parse(localStorage.getItem(CHAR_KEY)||'null');return d&&d.look?d:null;}catch(_){return null;}}
@@ -2874,7 +2874,7 @@ function renderClothes(){const g=$('shopgrid');g.innerHTML='';$('shopTitle').tex
       if(id==='cap'){const b=document.createElement('button');b.type='button';b.className='sw none'+(me.cap?'':' on');b.setAttribute('aria-label','Take the cap off');b.title='No cap';b.onclick=()=>{me.cap=0;setPlayerLook(CUR);saveLooks();renderClothes();};sws.appendChild(b);}
       row.append(name,sub,sws);g.appendChild(row);}}}
 
-;await LOADY(10/62,'Polishing the details');
+;await LOADY(10/63,'Polishing the details');
 // ================= car radio =================
 // Four made-up stations. Every note and every DJ voice is generated live with WebAudio:
 // no recordings, no real songs, no real presenters.
@@ -2986,7 +2986,7 @@ function updateRadio(){if(!AC||!R.gain)return;
     playStep(R.nextT,song,R.step,S0.genre,dur);R.step++;R.nextT+=dur;
     if(S0.genre!=='talk'&&R.step>=song.len*16){startDJ(R.nextT);}}}
 
-;await LOADY(11/62,'Polishing the details');
+;await LOADY(11/63,'Polishing the details');
 // ================= shops, petrol stations, cashpoints and the bag =================
 // Every shop name here is made up. Interiors are built when you walk in and thrown away when you leave.
 const r2=v=>Math.round(v*100)/100;
@@ -3423,7 +3423,7 @@ function shopBlips(out){for(const f of FUEL_SITES)out.push({x:f.x,z:f.z,col:'#F2
 // the clothes shops are walk-in now, so the old doorstep markers go
 for(let i=SHOPS.length-1;i>=0;i--)if(SHOPS[i].kind==='clothes'){if(SHOPS[i].m)SHOPS[i].m.visible=false;SHOPS.splice(i,1);}
 
-;await LOADY(12/62,'Opening the shops and pubs');
+;await LOADY(12/63,'Opening the shops and pubs');
 // ================= shop robberies, the police search and the helicopter =================
 // ---------- robbing a shop ----------
 const ROB_FACTOR={supermarket:1.6,gym:0.7,pub:1.4,fuel:1.5,convenience:1.2,newsagent:0.9,wine:1.3,pharmacy:1.1,hardware:1.0,butcher:0.9,bakery:0.7,deli:0.8,cafe:0.8,takeaway:0.9,clothes:1.1,gifts:0.7,florist:0.6,books:0.6,pet:0.6,optician:0.9,salon:0.7};
@@ -3581,7 +3581,7 @@ function updateGuard(dt){const G=INT&&INT.guard;if(!G||G.hp<=0)return;const gx=I
   G.cd-=dt;if(G.cd<=0&&player.alive){G.cd=0.8+Math.random()*0.5;npcShoot({x:gx,z:gz,y:IO.y,h:G.p.g.rotation.y,kind:'cop',weapon:'pistol'},player.x,player.y+1.2,player.z,player);}
   S.pendingWanted=Math.max(S.pendingWanted||0,2);S.pendingAt={x:INT.shop.door.x,z:INT.shop.door.z};}
 
-;await LOADY(13/62,'Polishing the details');
+;await LOADY(13/63,'Polishing the details');
 // ================= The Showroom Job: a supercar heist =================
 // Kingfisher Supercars and every car in it are made up.
 const DS=DEALER_SITE,LS=LOCKUP_SITE;
@@ -3824,7 +3824,7 @@ function updateHeistWorld(dt){if(!HEIST.ok)return;const H=HEIST,F=getFocus(),nig
   if(!M&&(H.broken||H.alarmOn||H.carDoorsOpen||H.doors.side.open)&&Math.hypot(F.x-DS.x,F.z-DS.z)>350)resetDealer();}
 function heistBlips(out){if(!HEIST.ok)return;out.push({x:PLACES.dealer.x,z:PLACES.dealer.z,col:'#2BB3A6',r:4,sq:true});if(!S.heistDone||S.ownCar)out.push({x:HEIST.lock.giver.x,z:HEIST.lock.giver.z,col:'#C77DFF',r:4.5,sq:true,edge:!S.heistDone&&!mission});}
 
-;await LOADY(14/62,'Polishing the details');
+;await LOADY(14/63,'Polishing the details');
 // ================= the railway: stopping trains between Pangbourne and Goring & Streatley =================
 // The operator, its livery and the announcements are made up. Station and place names are real.
 const RAIL_OK=!!LINE;
@@ -4072,7 +4072,7 @@ function regionArea(x,z){if(!REG.ok)return null;for(const st of RSTN)if(Math.hyp
   if(!inMain(x,z)){if(waterAt(x,z))return 'River Thames';const place=z<-6600?'Moulsford':z<-5600&&x<-3600?'Streatley Hill':'Goring Gap';const r=roadInfo(x,z,30);return r&&r.e.road.n?r.e.road.n+', '+place:place;}return null;}
 function updateRail(dt){if(!RAIL_OK)return;updateRailTrains(dt);updateRide(dt);updateAnnounce(dt);boardT-=dt;if(boardT<=0){boardT=1;drawBoards();}}
 
-;await LOADY(15/62,'Timetabling the trains and buses');
+;await LOADY(15/63,'Timetabling the trains and buses');
 // ================= Cholsey: Valley Fresh supermarket, The Barn Gym, and getting fit =================
 // "Valley Fresh" is made up. The Barn Gym is the name asked for.
 const EXTRA={spots:[],guard:null};
@@ -4226,7 +4226,7 @@ function renderPhone(){const h=(S.dayT%1)*24,clock=`${String(Math.floor(h)).padS
 for(const b of document.querySelectorAll('#phone .ptabs button'))b.addEventListener('click',()=>{phoneTab=b.dataset.t;renderPhone();});
 $('phoneClose').addEventListener('click',()=>togglePhone(false));
 
-;await LOADY(16/62,'Polishing the details');
+;await LOADY(16/63,'Polishing the details');
 // ================= the 136 bus: Cholsey to Wallingford, along the real route =================
 // The route and stop names come from the OpenStreetMap bus relation. The livery is made up.
 const BUSD=REGD&&REGD.bus;const BUS_OK=!!(BUSD&&BUSD.route&&BUSD.route.length>3);
@@ -4339,7 +4339,7 @@ if(REG.ok){const pos=[],idx=[];for(const n of nodes){if(n.edges.length!==1)conti
   const v0=pos.length/3;pos.push(n.x,y,n.z);for(let k=0;k<=20;k++){const a=k/20*TAU;pos.push(n.x+Math.cos(a)*7.5,y,n.z+Math.sin(a)*7.5);if(k)idx.push(v0,v0+k+1,v0+k);}}
   if(pos.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x4a4d52,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,side:THREE.DoubleSide})));}}
 
-;await LOADY(17/62,'Timetabling the trains and buses');
+;await LOADY(17/63,'Timetabling the trains and buses');
 // ================= settings, key rebinding, the main menu, the controls screen and the FPS counter =================
 function perfReady(){try{return !!PERF;}catch(_){return false;}}
 const SETTINGS={vol:0.8,music:0.7,sens:1,gfx:'medium',fps:false,keys:{}};
@@ -4431,7 +4431,7 @@ function renderPauseKeys(){const el=$('pauseKeys');if(!el)return;const k=a=>keyN
     ['Online',[[k('chat'),'Chat'],['Hold '+k('score'),'Scoreboard']]]];
   el.innerHTML=G.map(([h,rows])=>`<h4>${h}</h4>`+rows.map(([a,b])=>`<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')).join('');}
 
-;await LOADY(18/62,'Polishing the details');
+;await LOADY(18/63,'Polishing the details');
 // ================= Wallingford: town hall, market place, the medieval bridge, the castle, the riverside, a school, pub games =================
 // Positions come from OpenStreetMap (region.lm). The school, pub and business names are made up.
 const LM=(REGD&&REGD.lm)||[];const lmk=k=>LM.filter(l=>l.k===k);
@@ -4766,7 +4766,7 @@ const _regionArea0=regionArea;regionArea=function(x,z){if(MOUND&&Math.hypot(x-MO
 const _waterAt0=waterAt;waterAt=function(x,z){if(Math.abs(x-IO.x)<120&&Math.abs(z-IO.z)<120)return 0;return _waterAt0(x,z);};
 const _terrainH0=terrainH;terrainH=function(x,z){if(Math.abs(x-IO.x)<120&&Math.abs(z-IO.z)<120)return IO.y;return _terrainH0(x,z);};
 
-;await LOADY(19/62,'Raising Wallingford Bridge');
+;await LOADY(19/63,'Raising Wallingford Bridge');
 // ================= detailed interiors for every kind of place, bigger supermarkets and banks with security, and the full school =================
 ROB_FACTOR.bank=4.2;FIGHT_CHANCE.bank=0;ROB_FACTOR.charity=0.4;
 // the big supermarkets in Goring, Cholsey and Wallingford become full supermarkets (with a security guard)
@@ -4897,7 +4897,7 @@ const _enterShop23=enterShop;enterShop=function(s){if(s.kind==='school'&&!openNo
   for(const [t,B] of byTex){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(B.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(B.uv,2));g.setIndex(B.i);g.computeVertexNormals();
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));scene.add(m);}}
 
-;await LOADY(20/62,'Polishing the details');
+;await LOADY(20/63,'Polishing the details');
 // ================= real pubs and food shops where they really are: every named pub, bar and supermarket in the four map files
 // gets its real spot (The Elephant and The Swan in Pangbourne, The Green Tree and the big supermarket in Wallingford, and so on).
 // Pubs keep their real names; the big chains get made-up look-alike names. Made-up pubs that aren't real become cafés. =================
@@ -4939,7 +4939,7 @@ function withFront(b){if(b.front)return b;const q=nearestRoadPt(b.cx,b.cz,250);i
     const sg=shopSigns.find(q=>q.bld===s.id);if(sg){const a=s.door.a;venueSign(sg.x+s.door.nx*0.06,sg.y,sg.z+s.door.nz*0.06,a,Math.max(2.6,sg.w),nm,'cafe');}VENUES.converted++;}
   console.log('real venues',VENUES.placed.length,'converted',VENUES.converted,'added',VENUES.added);}
 
-;await LOADY(21/62,'Opening the shops and pubs');
+;await LOADY(21/63,'Opening the shops and pubs');
 // ================= the countryside between the towns: fields, hedges, hedgerow trees and farms =================
 var COUNTRY_STATS=null,CLEAN={park:0,peds:0};
 {const LINEP=(REGD&&REGD.line)||[],ROADP=[...((REGD&&REGD.link)||[]),...((REGD&&REGD.link2)||[])],near=(x,z,L,d)=>{for(let i=0;i<L.length;i+=3){const q=L[i];if(Math.abs(q[0]-x)<d&&Math.abs(q[1]-z)<d&&Math.hypot(q[0]-x,q[1]-z)<d)return true;}return false;};
@@ -4982,7 +4982,7 @@ function inBuilding(x,z,pad){const gx=Math.floor(x/60),gz=Math.floor(z/60);for(l
 {const before=PARK.length;for(let i=PARK.length-1;i>=0;i--){const s=PARK[i];if(inBuilding(s.x,s.z)||inBuilding(s.x+Math.sin(s.h||0)*2,s.z+Math.cos(s.h||0)*2)||inBuilding(s.x-Math.sin(s.h||0)*2,s.z-Math.cos(s.h||0)*2))PARK.splice(i,1);}CLEAN.park=before-PARK.length;}
 const _managePop24=managePopulation;managePopulation=function(dt){const n0=people.length;_managePop24(dt);for(let i=people.length-1;i>=n0;i--){const q=people[i];if(q&&!q.mission&&!q.friend&&inBuilding(q.x,q.z)){removePerson(q);CLEAN.peds++;}}};
 
-;await LOADY(22/62,'Planting hedges and fences');
+;await LOADY(22/63,'Planting hedges and fences');
 // ================= street detail: front gardens, gutters, aerials, kerbs, drains, bollards, street name signs, phone and post boxes =================
 const STREET={walls:[],fences:[],hedges:[],gates:[],paths:[],bins:[],drives:[],gutters:[],pipes:[],aerials:[],kerbs:[],drains:[],bollards:[],posts:[],stats:{}};
 {const R=srand(9090),rp=a=>a[Math.floor(R()*a.length)];
@@ -5057,7 +5057,7 @@ const STREET={walls:[],fences:[],hedges:[],gates:[],paths:[],bins:[],drives:[],g
  // colour each wall and bin
  STREET.stats={walls:STREET.walls.length,fences:STREET.fences.length,hedges:STREET.hedges.length,bins:STREET.bins.length,drives:STREET.drives.length,gutters:STREET.gutters.length,aerials:STREET.aerials.length,kerbs:STREET.kerbs.length,drains:STREET.drains.length,bollards:STREET.bollards.length,plates:plates.length,boxes:boxes.length};}
 
-;await LOADY(23/62,'Planting hedges and fences');
+;await LOADY(23/63,'Planting hedges and fences');
 // ================= the bits of the real maps that weren't drawn yet: every footpath, alley, towpath, cycleway, bridleway and set of steps,
 // the walls and fences mapped in OpenStreetMap, garden pools and churchyard headstones =================
 function mulberry(a){return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
@@ -5120,7 +5120,7 @@ const onCarriageway=(x,z)=>{const r=roadInfo(x,z,3);return !!(r&&r.e&&r.d<r.e.wi
   inst(BX(0.55,0.8,0.12,0,0.4,0),L(0xffffff),HS,(o,d)=>{d.position.set(o.x,o.y,o.z);d.rotation.set(o.t,0,o.t*0.5);d.scale.set(1,o.s,1);},true);MAPFIX.graves=HS.length;}
 console.log('map detail added',JSON.stringify(MAPFIX,(k,v)=>k==='bridgeSegs'?undefined:v));
 
-;await LOADY(24/62,'Planting hedges and fences');
+;await LOADY(24/63,'Planting hedges and fences');
 // ================= keeping the roads clear =================
 // 1. At start-up, anything solid that ended up in a traffic lane (a hedge at a junction, a gate, a bridge wall poking into a side road)
 //    stops being solid there; roads that run through a building are marked so traffic doesn't turn into them.
@@ -5142,7 +5142,7 @@ function updateTraffic(dt){roadT-=dt;if(roadT>0)return;roadT=1;const F=getFocus(
     const d=Math.hypot(c.x-F.x,c.z-F.z),limit=d<45?40:22;
     if(now-T.t>limit||T.off>6||!isFinite(c.x)||c.y<groundY(c.x,c.z)-4){removeCar(c);ROADFIX.reset++;}}}
 
-;await LOADY(25/62,'Polishing the details');
+;await LOADY(25/63,'Polishing the details');
 // ================= more sound: footsteps, shop doors, trains, taxis =================
 const _sfx0=sfx;
 sfx=function(name,x,z,vol){if(!AC||muted)return _sfx0(name,x,z,vol);const F=getFocus(),v=(vol||1)*clamp(1-Math.hypot(x-F.x,z-F.z)/220,0,1);if(v<=0.01)return;const t=AC.currentTime;
@@ -5165,7 +5165,7 @@ function updateSounds(dt){if(!AC||muted||!S.running||S.paused)return;
 const _enterShop25=enterShop;enterShop=function(s){const was=INT;const r=_enterShop25(s);if(INT&&INT!==was)sfx('shopbell',player.x,player.z,0.8);return r;};
 const _leaveShop25=leaveShop;leaveShop=function(){const was=INT;_leaveShop25();if(was&&!INT)sfx('shopbell',player.x,player.z,0.6);};
 
-;await LOADY(26/62,'Polishing the details');
+;await LOADY(26/63,'Polishing the details');
 // ================= looks: reflections on cars, soft contact shadows, British weather, cinematic colour =================
 // ---------- a sky reflection for car paint and glass, refreshed as the sky changes ----------
 const ENV={tex:null,t:0,faces:[]};
@@ -5214,7 +5214,7 @@ const _renderSettings27=renderSettings;renderSettings=function(){_renderSettings
   const fpsRow=$('sFps')&&$('sFps').closest('.setrow');const anchor=fpsRow||h.nextSibling;el.insertBefore(mk('Weather (rain showers)','weather',true),anchor);el.insertBefore(mk('Cinematic colour (richer contrast; turn off if it looks too dark)','cinema',false),anchor);el.insertBefore(mk('Sharpen image','sharp',true),anchor);
   const b=document.createElement('div');b.className='setrow';const bv=Math.round(BR()*100);b.innerHTML=`<label>Brightness</label><div><input type="range" min="50" max="140" step="5" value="${bv}"><span>${bv}%</span></div>`;const inp=b.querySelector('input');inp.oninput=()=>{SETTINGS.bright=inp.value/100;b.querySelector('span').textContent=inp.value+'%';saveSettings();};el.insertBefore(b,anchor);};
 
-;await LOADY(27/62,'Polishing the details');
+;await LOADY(27/63,'Polishing the details');
 // ================= the world reacts to the weather: wet shiny roads, a moon, cloud, storms, snow, river mist and boats on the Thames =================
 // ---------- roads and pavements: bumpy surfaces that turn dark and reflective in the rain ----------
 function normalFromHeight(size,heightFn){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),img=g.createImageData(size,size),H=new Float32Array(size*size);
@@ -5281,7 +5281,7 @@ function updateBoats(dt){const F=getFocus();for(const b of BOATS){b.s+=b.v*dt;le
   b.g.visible=Math.abs(x-F.x)<900&&Math.abs(z-F.z)<900&&!S.interior;if(!b.g.visible)continue;const t=performance.now()*0.001;b.g.position.set(x,0.25+Math.sin(t*1.3+b.s)*0.06,z);b.g.rotation.set(Math.sin(t*0.9+b.s)*0.02,Math.atan2(p.tx*Math.sign(b.v),p.tz*Math.sign(b.v)),Math.sin(t*1.1)*0.025);}}
 function updateWorldFX(dt){updateSurfaces(dt);updateMoon();updateMist();updateBoats(dt);}
 
-;await LOADY(28/62,'Polishing the details');
+;await LOADY(28/63,'Polishing the details');
 // ================= the full map screen (M): pan, zoom, icons, waypoints =================
 const FM={open:false,cx:0,cz:0,zoom:0.3,off:{},drag:null,ptrs:new Map(),moved:0};
 const FM_CATS=[
@@ -5367,7 +5367,7 @@ addEventListener('keydown',e=>{if(!FM.open)return;if(e.target&&e.target.tagName=
 // the waypoint shows on the minimap and clears when you get there
 const _blipList0=blipList;blipList=function(){const o=_blipList0();if(S.wp){o.push({x:S.wp.x,z:S.wp.z,col:'#FFD15C',r:5.5,edge:true});const F=getFocus();if(Math.hypot(S.wp.x-F.x,S.wp.z-F.z)<25){S.wp=null;toast('You\'ve reached your waypoint');}}return o;};
 
-;await LOADY(29/62,'Polishing the details');
+;await LOADY(29/63,'Polishing the details');
 // ================= save and load: three slots plus the autosave =================
 // Every save keeps money, bank, stats, bag, outfit, your car and exactly where you are.
 let lastCar=null;
@@ -5420,7 +5420,7 @@ const _beginGame0=beginGame;
 beginGame=function(fresh){_beginGame0(fresh);if(fresh)return;const d=readSlot('auto');if(d&&d.v===2){applyData(d);for(let k=0;k<8;k++){popT=0;managePopulation(0);}toast(`Welcome back. ${d.pos&&d.pos.where?'You\'re in '+d.pos.where+'.':''}`);}};
 addEventListener('keydown',e=>{const o=$('saves');if(!o||!o.classList.contains('show'))return;if(e.code==='Escape'||e.code==='KeyP'){closeSaves();e.preventDefault();e.stopPropagation();}},true);
 
-;await LOADY(30/62,'Polishing the details');
+;await LOADY(30/63,'Polishing the details');
 // ================= online multiplayer: talks to server/server.js over a WebSocket =================
 // Only switches on when the page is served by the multiplayer server (or opened with ?server=ws://host:port/ws).
 // The server owns money, health, kills, deaths, robberies and wanted levels; this side sends what you do and draws everyone else.
@@ -5616,7 +5616,7 @@ function netMapDraw(g,W2S,dpr){if(!NET.on)return;for(const R of NET.R.values()){
 {const b=document.getElementById('linkBtn');if(b)b.onclick=()=>{if(!NET.ready){$('linkOut').textContent='Join the online game first — linking is for online players.';return;}NET.send({t:'linkreq'});$('linkOut').textContent='Getting a code…';};
  const st=document.createElement('style');st.textContent='#linkBox{display:none}body.online #linkBox{display:block}';document.head.appendChild(st);}
 
-;await LOADY(31/62,'Polishing the details');
+;await LOADY(31/63,'Polishing the details');
 // ================= getting around: GPS, waypoints, map search, favourites, fast travel, taxis, faster vehicles =================
 // ---------- faster cars, a sprint boost, motorbikes and hypercars ----------
 for(const k in SPEC){const s=SPEC[k];if(s.shape==='bus'||s.shape==='tractor')continue;s.acc*=1.1;}// (top speeds left at their real-ish values: the old 22% boost made cars too quick to handle)
@@ -5797,7 +5797,7 @@ const _enterCar21=enterCar;enterCar=function(){if(player.mode==='foot'&&!player.
     c.ai=null;c.driver='taxi';c.scripted=true;c.keep=true;c.vx=c.vz=0;TAXI.c=c;TAXI.state='waiting';TAXI.t=60;openTaxiPick();return;}}
   return _enterCar21();};
 
-;await LOADY(32/62,'Polishing the details');
+;await LOADY(32/63,'Polishing the details');
 // ================= play together straight from the link: multiplayer over the artifact's live room =================
 // No server and no download: everyone who has the game open (and has been invited to it) shares one world.
 // Each player publishes their own state as "presence" (position, car, health, wanted level, scores) plus a short
@@ -5862,7 +5862,7 @@ async function roomJoin(){const name=rclean(($('jname')||{}).value,18);if(name.l
 // find out once whether this view can reach the live room (people signed in to Claude who were invited)
 (async()=>{try{RM.api=window.claude&&window.claude.use?await window.claude.use('room'):null;}catch(_){RM.api=null;}})();
 
-;await LOADY(33/62,'Polishing the details');
+;await LOADY(33/63,'Polishing the details');
 // ================= the title screen: Story mode or Multiplayer =================
 // Story mode is the single-player game. Multiplayer asks for a username and the game password, then joins everyone else who typed it:
 //  - on the game's own server (no login needed): straight in;
@@ -5893,7 +5893,7 @@ const MP_SERVER_URL='https://los-pangbourne.onrender.com';// the address of the 
      $('jmsg').textContent=MP_SERVER_URL?'Use the button below to go to the multiplayer server.':'Multiplayer isn\'t reachable from this page without logging in to Claude. Ask for the game\'s server address.';};
    $('mpJoin').onclick=join;for(const id of ['jname','jpass','jlink'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter')join();});}}
 
-;await LOADY(34/62,'Polishing the details');
+;await LOADY(34/63,'Polishing the details');
 // ================= people with something to do: groups chatting, phones, dog walkers, bus queues, students, pub smokers, shoppers; panic and 999 calls; floppy falls =================
 const LIFE={groups:[],dogs:[],t:0,lastShot:null,callT:0};
 const SKINS=[0xf1d2b6,0xe0b48f,0xc58c5c,0x8d5a3b,0x5c3a24],HAIRS=[0x141414,0x3b2618,0x8a4a1f,0xd9c27a,0x8f8f8f,0xb0b0b0];
@@ -5963,7 +5963,7 @@ const _placePerson33=placePerson;placePerson=function(p){_placePerson33(p);const
 function ragPose(p){const pr=p.pr,R=p.rag;const k=R.t*(1+Math.sin(R.t*9)*0.25*(1-R.t));// a little bounce as they land
     pr.armL.rotation.set(R.la*k,0,R.lz*k);pr.armR.rotation.set(R.ra*k,0,R.rz*k);pr.legL.rotation.x=R.ll*k;pr.legR.rotation.x=R.rl*k;pr.g.rotation.z=R.roll*k;}
 
-;await LOADY(35/62,'Polishing the details');
+;await LOADY(35/63,'Polishing the details');
 // ================= cars: UK plates, speed limits, wet grip and tyre squeal, traffic that gives way at zebras and pulls over for blue lights, a dashboard view =================
 // ---------- UK number plates: white at the front, yellow at the back, made-up local registrations ----------
 const PLATES=(()=>{const L3='ABCDEFGHJKLMNOPRSTUVWXY',ages=['15','65','17','67','19','69','21','71','23','73','24','74','25','75'],pk=a=>a[Math.floor(Math.random()*a.length)],out=[];
@@ -6039,7 +6039,7 @@ function updateCars34(dt){
     speedT-=dt;if(e&&e.limit&&mph>e.limit*1.3+5&&S.wanted===0&&speedT<=0){for(const o of cars)if(o.police&&o!==c&&!o.dead&&o.driver==='cop'&&Math.hypot(o.x-c.x,o.z-c.z)<45){speedT=30;toast('Clocked doing '+Math.round(mph)+' in a '+e.limit+'. The police want a word.');crime(1);break;}}}
   else lim.style.display='none';}
 
-;await LOADY(36/62,'Polishing the details');
+;await LOADY(36/63,'Polishing the details');
 // ================= the sound of the place: footsteps by surface, birds by day, owls and foxes at night, the river, distant traffic, church bells, pub chatter and shop noise =================
 const AMB={bus:null,lp:null,river:null,traffic:null,chat:null,shop:null,ready:false,birdT:2,nightT:8,lastHour:-1,tillT:5,churches:BLD.filter(b=>b.church).map(b=>({x:b.cx,z:b.cz}))};
 function ambInit(){if(AMB.ready||!AC||!noiseBuf)return;try{
@@ -6103,7 +6103,7 @@ function updateAmbience(dt){if(!AC||!S.running)return;ambInit();if(!AMB.ready)re
   // owls and foxes after dark
   if(night){AMB.nightT-=dt;if(AMB.nightT<=0){AMB.nightT=10+Math.random()*25;if(Math.random()<(town?0.35:0.7))owl(0.03);else fox(0.022);}}}
 
-;await LOADY(37/62,'Polishing the details');
+;await LOADY(37/63,'Polishing the details');
 // ================= looks: a flowing, reflective Thames with rain rings, and dense instanced grass and wildflowers around you =================
 // ---------- the river: ripples that drift downstream, sky reflections, rings when it rains ----------
 const RIVER={flow:new THREE.Vector2(1,0),t:0};
@@ -6164,7 +6164,7 @@ function updateLooks(dt){RIVER.t+=dt;WIND_T.value+=dt;
   floraMeshes(cfg);FLORA.grass.visible=FLORA.flowers.visible=true;
   if(Math.hypot(F.x-FLORA.lastX,F.z-FLORA.lastZ)>12||FLORA.pending){const made=floraRebuild(F,cfg);FLORA.pending=made>=6;FLORA.lastX=F.x;FLORA.lastZ=F.z;}}
 
-;await LOADY(38/62,'Polishing the details');
+;await LOADY(38/63,'Polishing the details');
 // ================= houses you can walk into: hallway, living room, kitchen, two bedrooms and a bathroom, different in every house;
 // and your own place on Bourne Road, Pangbourne: save, sleep, change clothes and keep cars in the garage =================
 const HOMES={list:[],grid:new Map(),home:null};
@@ -6275,7 +6275,7 @@ function updateHouses(dt){if(!INT||!INT.shop||INT.shop.kind!=='house')return;con
     INT.resT+=dt;if(INT.resT>2&&!INT.warned){INT.warned=true;toast('"Oi! What are you doing in my house? Get out!"');}
     if((INT.resT>10||S.shotT>1.9)&&!INT.called){INT.called=true;toast('They\'ve called the police');S.pendingWanted=Math.max(S.pendingWanted||0,1);S.pendingAt={x:INT.shop.door.x,z:INT.shop.door.z};}}}
 
-;await LOADY(39/62,'Polishing the details');
+;await LOADY(39/63,'Polishing the details');
 // ================= phone messages: text one player privately when you're online (the T chat still talks to everyone) =================
 const MSG={threads:new Map(),unread:new Map(),sel:null};
 const msgKey=n=>String(n||'').toLowerCase();
@@ -6310,7 +6310,7 @@ const _roomOnEvent42=roomOnEvent;roomOnEvent=function(peer,R,e){if(e&&e.k==='dm'
 const _sendChat42=sendChat;sendChat=function(){const v=($('chatin').value||'').trim();const m=v.match(/^\/(?:msg|dm|w)\s+(\S+)\s+(.+)$/i);if(m){closeChat();NET.send({t:'dm',to:m[1],text:m[2]});return;}return _sendChat42();};
 {const cb=$('chatSend');if(cb)cb.onclick=()=>sendChat();}
 
-;await LOADY(40/62,'Polishing the details');
+;await LOADY(40/63,'Polishing the details');
 // ================= boats you can drive on the Thames: a speedboat and a narrowboat moored at each town =================
 // A boat is a car underneath (so getting in, the camera, the speedo, the radio and saving all just work) with its car body
 // hidden and a hull on top, and its own physics: it floats on the river, steers like a boat and cannot leave the water.
@@ -6392,7 +6392,7 @@ function boatPhysics(c,dt){const K=BOAT_KINDS[c.boat],ctl=c.ctl,fx=Math.sin(c.h)
 function updateDriveBoats(dt){for(const c of DBOATS){c.keep=true;if(c.dead&&c.wreckT<5){c.dead=false;c.hp=c.maxhp;c.wreckT=0;}}}
 {const _up=updatePhysics;updatePhysics=function(dt){_up(dt);if(S.running)updateDriveBoats(dt);};}
 
-;await LOADY(41/62,'Mooring the boats');
+;await LOADY(41/63,'Mooring the boats');
 // ================= church towers and spires, and the Corn Exchange, as they really look =================
 // Every church gets its tower (until now they were just a flint box with a steep roof). The famous ones are modelled on the
 // real buildings: St Peter's in Wallingford (flint tower, octagonal belfry and an open-work stone spire, by the bridge),
@@ -6479,7 +6479,7 @@ function towerAt(x,z,a,s,base,h,o){o=o||{};const G=new THREE.Group();G.position.
     arr.forEach((o,i)=>{d.position.set(o.x,o.y,o.z);d.rotation.set(0,o.a,o.tilt||0,'YXZ');d.scale.set(o.w,o.h,o.d);d.updateMatrix();M.setMatrixAt(i,d.matrix);});M.castShadow=true;M.receiveShadow=true;scene.add(M);};
   build(white,0xf1ede2);build(black,0x1c1a18);build(glass,0x33414f);console.log('timber-framed fronts',n);}
 
-;await LOADY(42/62,'Carving church spires');
+;await LOADY(42/63,'Carving church spires');
 // ================= sat-nav like Apple or Google Maps =================
 // Set a waypoint (right-click or long-press the map, or search) and the road lights up: a wide glowing blue route with
 // arrows flowing along it when you're driving, a trail of blue dots when you're walking. A card at the top gives the next
@@ -6542,7 +6542,7 @@ function navNext(){const R=GPS.route;if(!R||R.pts.length<3)return null;const F=g
 gpsMapDraw=function(g,W2S,dpr){const R=GPS.route;if(!S.wp||!R||R.pts.length<2)return;g.lineJoin='round';g.lineCap='round';
   for(const [c,w] of [['rgba(26,95,208,.95)',8],['rgba(77,151,255,1)',5]]){g.strokeStyle=c;g.lineWidth=Math.max(w*0.6,w*dpr*Math.min(1,FM.zoom*2));if(NAV.mode==='foot')g.setLineDash([2,9*dpr]);g.beginPath();R.pts.forEach((q,i)=>{const [a,b]=W2S(q.x,q.z);i?g.lineTo(a,b):g.moveTo(a,b);});g.stroke();g.setLineDash([]);}};
 
-;await LOADY(43/62,'Polishing the details');
+;await LOADY(43/63,'Polishing the details');
 // ================= Wallingford Bridge, dressed like the real one =================
 // 19 arches, five over the river; the river arches are the wide elliptical ones of 1809-12 with keystones and voussoirs and an
 // open baluster balustrade along the top, the rest a plain stone parapet. Late-20th-century cast-iron lamps line it.
@@ -6579,7 +6579,7 @@ gpsMapDraw=function(g,W2S,dpr){const R=GPS.route;if(!S.wp||!R||R.pts.length<2)re
  if(LM&&typeof NIGHT!=='undefined')setInterval(()=>{try{lanternMat.emissiveIntensity=0.2+NIGHT.value*1.8;}catch(e){}},1000);
  console.log('bridge balusters',BAL.length,'lamps',LAMP.length);}
 
-;await LOADY(44/62,'Carving church spires');
+;await LOADY(44/63,'Carving church spires');
 // ================= casinos, more gunsmiths, and a casino app on the phone =================
 // Three casinos (Wallingford, Goring, Pangbourne) with real tables to walk up to: blackjack (dealer stands on 17, blackjack pays
 // 3 to 2, double down), European roulette (single zero) and fruit machines. The "Ace High" app on the phone has the same games
@@ -6698,7 +6698,7 @@ SHOP_KINDS.casino={signs:[],label:'Casino',names:['Casino'],hours:[11,24],layout
   console.log('casinos',SHOPLIST.filter(s=>s.casino).map(s=>s.name),'gunsmiths added',ng);}
 {const _rs=renderShop;renderShop=function(){_rs();if(shopOpen&&shopOpen.title)$('shopTitle').textContent=shopOpen.title;};}
 
-;await LOADY(45/62,'Shuffling the cards');
+;await LOADY(45/63,'Shuffling the cards');
 // ================= jobs and a casino heist =================
 // Ask for a shift in cafés, bakeries, pubs, takeaways and shops: serve customers their orders against the clock, wash pots
 // in a bakery, or take delivery runs from a takeaway (the sat-nav takes you to the door). One shift per place per day.
@@ -6756,7 +6756,7 @@ function heistCasino(shop){if((S.casHeist||-9)>day()-3){toast('Security is still
   draw();}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&JOB.el.style.display==='flex'&&!JOB.cur){e.stopPropagation();jobHide();}},true);
 
-;await LOADY(46/62,'Polishing the details');
+;await LOADY(46/63,'Polishing the details');
 // ================= nightclubs =================
 // Two clubs (Wallingford and Goring): a lit-up dance floor, a DJ booth, a bar, a roped-off VIP area and a crowd dancing.
 // Bouncers on the door won't let you in while the police are after you. Inside: get a drink at the bar, play a DJ set
@@ -6824,7 +6824,7 @@ function clubBouncer(shop){if(S.jobs&&S.jobs[shop.id]===Math.floor(S.dayT)){toas
     venueSign(f.wx+f.nx*0.15,(f.base||groundY(f.wx,f.wz))+3.6,f.wz+f.nz*0.15,Math.atan2(f.nx,f.nz),4.8,'✦ '+name+' ✦','club');}
   console.log('clubs',SHOPLIST.filter(s=>s.club).map(s=>s.name));}
 
-;await LOADY(47/62,'Shuffling the cards');
+;await LOADY(47/63,'Shuffling the cards');
 // ================= King Cards: a pack-opening app on the phone =================
 // Like the real pack-ripping apps: pick a pack (each shows its price, the value range and the pull rates), rip it open, and a
 // card flips over. Sell it straight back for its value, or keep it in your Vault and sell it later. The creatures are the
@@ -6907,7 +6907,7 @@ function kcRip(P){kcBuy(P);if(KC.view==='rip')kcTorn();}
 {const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='kingcards';b.textContent='King Cards';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='kingcards';renderPhone();});}
  const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab==='kingcards')kcRender();};}
 
-;await LOADY(48/62,'Polishing the details');
+;await LOADY(48/63,'Polishing the details');
 // ================= lamp posts you can knock down =================
 // Drive into a street lamp fast enough and it folds over in the direction you hit it, the car takes a proper dent and
 // loses speed, sparks fly. A couple of minutes later, once you're away from it, the council has put a new one up.
@@ -6943,7 +6943,7 @@ function knockLamp(i,c,sp){const p=lampPos[i];if(p.down)return;p.down=true;if(p.
       d.lo.quaternion.setFromAxisAngle(d.axis,0.32*e);_smQ.setFromAxisAngle(d.axis,1.05*e+b);d.hiG.quaternion.copy(_smQ);}
     const p=lampPos[d.i];if(now-d.downAt>120000&&Math.hypot(p.x-F.x,p.z-F.z)>60){scene.remove(d.G);p.down=false;if(p.col)p.col.dead=false;lampSet(d.i,true);SMASH.down.splice(k,1);}}};}
 
-;await LOADY(49/62,'Polishing the details');
+;await LOADY(49/63,'Polishing the details');
 // ================= the title screen: slow panoramic camera shots round the real places, GTA-style =================
 // Behind the menu the camera glides between landmarks — Wallingford Bridge, St Peter's spire, the Market Place, Pangbourne's
 // Square and toll bridge, Goring Lock, a flight down the Thames — in golden late-afternoon light, with letterbox bars,
@@ -6984,7 +6984,7 @@ function cineUpdate(dt){if(!CINE.shots.length)return false;if(!CINE.on)cineStart
 {const _uc=updateCamera;updateCamera=function(dt,now){const st=document.getElementById('start');if(!S.running&&st&&st.classList.contains('show')&&!(typeof CR!=='undefined'&&CR)){if(cineUpdate(dt))return;}
   else if(CINE.on)cineEnd();return _uc(dt,now);};}
 
-;await LOADY(50/62,'Polishing the details');
+;await LOADY(50/63,'Polishing the details');
 // ================= sound you can feel: engines with real revs and gears, tyres, rain on the roof, music from the clubs and pubs, the dawn chorus =================
 // Everything is synthesised live in the browser (no sound files):
 //  * your engine: a firing-frequency model built from the car's cylinders, idle and redline, an automatic gearbox that shifts
@@ -7089,7 +7089,7 @@ function auChorus(dt){const h=shopHour(),r=typeof WX!=='undefined'?WX.rain:0;if(
 {const _ua=updateAudio;let lastT=performance.now();updateAudio=function(){_ua();if(!AC)return;if(!AU.ready)auInit();if(!AU.ready)return;const now=performance.now(),dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
   try{auEngine(dt);auTraffic();auRain(dt);auMusic();auChorus(dt);}catch(e){console.warn('audio',e);}};}
 
-;await LOADY(51/62,'Tuning the engines');
+;await LOADY(51/63,'Tuning the engines');
 // ================= a real day: rush hours and quiet nights, the bus picking people up, shoppers in and out of doors,
 // children walking to Wallingford School in the morning and home in the afternoon, and pubs filling up in the evening =================
 // How busy things are by the hour (1 = the normal amount): roads are busy in the rush hours and nearly empty after midnight;
@@ -7152,7 +7152,7 @@ function dayBus(){if(typeof BUSES==='undefined')return;for(const b of BUSES){con
 {const _mp=managePopulation;managePopulation=function(dt){_mp(dt);if(S.interior||!S.running)return;try{DAY.t-=dt;if(DAY.t<=0){DAY.t=mr(1.2,2.6);dayDoors();}dayBus();}catch(e){console.warn('day',e);}};}
 {const _up=updatePhysics;updatePhysics=function(dt){_up(dt);if(!S.running)return;try{if(!S.interior){dayWalk(dt);daySchool(dt);}}catch(e){console.warn('day walk',e);}};}
 
-;await LOADY(52/62,'Polishing the details');
+;await LOADY(52/63,'Polishing the details');
 // ================= seasons and weather you can see on the ground =================
 // The game follows the real calendar. In December (and the rest of winter):
 //  * snow settles: when it snows the roofs, roads, fields, hedges and tree tops slowly turn white, and it melts away afterwards;
@@ -7225,7 +7225,117 @@ function updateSeasons(dt){const h=shopHour(),snowing=typeof WX!=='undefined'&&W
 seasPatchAll();
 console.log('seasons: month',SEAS.month+1,'leaves',SEAS.leaves||0,'winter',SEAS.winter);
 
-;await LOADY(53/62,'Polishing the details');
+;await LOADY(53/63,'Polishing the details');
+// ================= achievements, a progress screen, and a fairer punch =================
+// ---------- punching: lock on to whoever you're facing (people or online players) ----------
+// The old punch only landed if someone was almost exactly in front of you and very close. Now it picks the best target within
+// 2.6 m and a wide arc in front (the nearest and most in front wins), turns you to face them and lands the hit - on a
+// passer-by, a gang member, a cop or another online player.
+{const _pm=pubMelee;pubMelee=function(fx,fz,dmg){if(INT&&INT.pub&&_pm(fx,fz,dmg))return true;
+  let best=null,bs=-1e9;const consider=(x,z,o)=>{const dx=x-player.x,dz=z-player.z,d=Math.hypot(dx,dz);if(d>2.6||d<0.05)return;const c=(dx*fx+dz*fz)/d;if(c<0.25)return;const sc=c*2-d;if(sc>bs){bs=sc;best=Object.assign({dx,dz,d},o);}};
+  for(const p of people){if(!p.alive||p.state==='dead'||p===player)continue;if(Math.abs((p.y||0)-player.y)>1.5)continue;consider(p.x,p.z,{p});}
+  if(typeof NET!=='undefined'&&NET.on&&NET.R){const me=typeof myInt==='function'?myInt():0;for(const R of NET.R.values()){if(!R.alive||(R.int||0)!==me||R.mode!=='foot')continue;consider(R.x,R.z,{R});}}
+  if(!best)return false;player.h=Math.atan2(best.dx,best.dz);
+  if(best.R){NET.send({t:'punch',v:best.R.id,w:'fist'});NET.fightT=performance.now();sfx('hit',best.R.x,best.R.z,0.8);emit('blood',best.R.x,(best.R.y||player.y)+1.4,best.R.z,2,1.2);PROG.bump('punchPlayers');return true;}
+  const p=best.p;damagePerson(p,dmg,player.x,player.z,player,{knock:4.5+(S.str||0)/40,force:4});sfx('hit',p.x,p.z,0.8);if(p.alive&&(p.kind==='saint'||p.kind==='coyote'||p.kind==='cop'))p.hostile=true;PROG.bump('punches');return true;};}
+// ---------- achievements ----------
+const PROG={c:{},u:{},dirty:false,list:[]};
+try{const d=JSON.parse(localStorage.getItem('lp-progress')||'{}');PROG.c=d.c||{};PROG.u=d.u||{};}catch(e){}
+PROG.bump=(k,n)=>{PROG.c[k]=(PROG.c[k]||0)+(n===undefined?1:n);PROG.dirty=true;};PROG.set=(k,v)=>{if((PROG.c[k]||0)<v){PROG.c[k]=v;PROG.dirty=true;}};PROG.flag=k=>{if(!PROG.c[k]){PROG.c[k]=1;PROG.dirty=true;}};
+const cnt=k=>PROG.c[k]||0;
+// [id, category, title, description, how far along (0..goal), goal]
+PROG.list=[
+ ['story1','Story','First job','Complete your first story mission.',()=>Math.min(1,S.story||0),1],
+ ['storyAll','Story','Los Pangbourne is yours','Complete every story mission.',()=>S.story||0,MISSIONS.length],
+ ['showroom','Story','The Showroom Job','Pull off the supercar heist.',()=>S.heistDone?1:0,1],
+ ['vault','Story','Royal Flush','Crack the vault at the Royal Flush casino.',()=>S.heistsDone||0,1],
+ ['jobs','Work','Jack of all trades','Complete every kind of job: serving, pot wash, delivery, DJ set and a bouncer shift.',()=>['serve','pots','deliver','dj','bouncer'].filter(k=>cnt('job_'+k)).length,5],
+ ['shifts','Work','Grafter','Work 25 shifts or deliveries.',()=>cnt('shifts'),25],
+ ['deliver','Work','Hot food, fast','Make 10 deliveries.',()=>cnt('job_deliver'),10],
+ ['dj','Work','Headliner','Get the crowd to 80% or more in a DJ set.',()=>cnt('djBig'),1],
+ ['crown','King Cards','Crown Secret','Rip a Crown Secret.',()=>cnt('kc5'),1],
+ ['ultra','King Cards','Ultra!','Pull an Ultra Rare or better.',()=>cnt('kc4'),1],
+ ['packs','King Cards','Pack addict','Rip 100 packs.',()=>S.kcPulls||0,100],
+ ['king','King Cards','Kingmaker','Open a £10,000 Kingmaker Pack.',()=>cnt('kcKing'),1],
+ ['vault50','King Cards','Collector','Keep 50 cards in your Vault.',()=>typeof KC!=='undefined'?KC.vault.length:0,50],
+ ['bj','Casino','Twenty-one','Win a hand of blackjack with a blackjack.',()=>cnt('bjNatural'),1],
+ ['jackpot','Casino','Jackpot!','Hit 40x or more on the fruit machines.',()=>cnt('jackpot'),1],
+ ['number','Casino','Lucky number','Win a straight-up bet on a single number at roulette.',()=>cnt('rlNumber'),1],
+ ['lamps','Chaos','Lights out','Knock down 20 lamp posts.',()=>cnt('lamps'),20],
+ ['bins','Chaos','Bin day','Send 50 wheelie bins and fences flying.',()=>typeof PHYS!=='undefined'?PHYS.knocked+cnt('knockedPrev'):0,50],
+ ['five','Chaos','Most wanted','Reach five stars.',()=>cnt('maxWanted'),5],
+ ['escape','Chaos','Gone to ground','Lose a three-star wanted level.',()=>cnt('escaped3'),1],
+ ['stunt','Driving','Airborne','Stay in the air for 2 seconds in a car.',()=>Math.min(2,S.bestStunt||0),2],
+ ['miles','Driving','Road trip','Drive 100 miles.',()=>Math.floor((S.driven||0)/1609),100],
+ ['ton','Driving','The ton','Hit 100 mph.',()=>Math.floor(cnt('topMph')),100],
+ ['boat','Driving','Messing about on the river','Take a boat out on the Thames.',()=>cnt('boat'),1],
+ ['jacked','Driving','Borrowed','Steal 25 cars.',()=>S.stolen||0,25],
+ ['towns','Explore','Four towns','Visit Pangbourne, Goring, Cholsey and Wallingford.',()=>['p','g','c','w'].filter(k=>cnt('town_'+k)).length,4],
+ ['bridge','Explore','Nineteen arches','Walk across Wallingford Bridge.',()=>cnt('bridgeWalk'),1],
+ ['shoes','Explore','Lucky horseshoes','Find every horseshoe.',()=>(S.found||[]).length,typeof SHOES!=='undefined'?SHOES.length:30],
+ ['home','Life','Home sweet home','Sleep at 66 Bourne Road.',()=>cnt('slept'),1],
+ ['garage','Life','Petrolhead','Keep a car in your garage.',()=>typeof GARAGE!=='undefined'?Math.min(1,GARAGE.cars.length):0,1],
+ ['strong','Life','Gym rat','Reach 50 strength.',()=>Math.floor(S.str||0),50],
+ ['rich','Life','Comfortable','Have £10,000 between cash and the bank.',()=>Math.floor((S.money||0)+(S.bank||0)),10000],
+ ['minted','Life','Minted','Have £100,000 between cash and the bank.',()=>Math.floor((S.money||0)+(S.bank||0)),100000],
+ ['online','Online','Not alone','Play online with other people.',()=>cnt('online'),1],
+ ['dm','Online','Slide into the DMs','Send a phone message to another player.',()=>cnt('dm'),1],
+ ['brawl','Online','Fisticuffs','Punch another online player.',()=>cnt('punchPlayers'),1],
+];
+function progPct(){const done=PROG.list.filter(a=>PROG.u[a[0]]).length,story=Math.min(1,(S.story||0)/Math.max(1,MISSIONS.length));
+  const towns=['p','g','c','w'].filter(k=>cnt('town_'+k)).length/4,jobs=['serve','pots','deliver','dj','bouncer'].filter(k=>cnt('job_'+k)).length/5;
+  return Math.round((story*0.35+done/PROG.list.length*0.45+towns*0.1+jobs*0.1)*1000)/10;}
+// ---------- the unlock pop-up ----------
+{const st=document.createElement('style');st.textContent=`#achPop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 120px);transform:translate(-50%,-30px);z-index:40;opacity:0;transition:opacity .4s,transform .4s;pointer-events:none;
+  display:flex;gap:12px;align-items:center;background:linear-gradient(90deg,#1a1230,#2a1a40);border:2px solid #FFD15C;border-radius:14px;padding:10px 18px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:"Barlow Condensed",sans-serif;color:#fff}
+#achPop.on{opacity:1;transform:translate(-50%,0)}#achPop i{font-style:normal;font-size:36px}#achPop small{display:block;color:#FFD15C;font-size:14px;letter-spacing:2px}#achPop b{font-size:22px}
+#progOv{position:fixed;inset:0;z-index:70;display:none;background:rgba(10,6,20,.92);overflow:auto;font-family:"Barlow Condensed",sans-serif;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 20px) max(16px,env(safe-area-inset-right,0px)) 30px max(16px,env(safe-area-inset-left,0px))}
+#progOv .in{max-width:900px;margin:0 auto}#progOv h2{font-family:var(--display);font-weight:400;font-size:44px;margin:0;color:var(--sand);text-shadow:0 3px 0 var(--sun)}
+#progOv .ring{display:flex;align-items:center;gap:18px;margin:14px 0 18px}#progOv .ring b{font-family:var(--display);font-size:64px;color:#FFD15C}#progOv .bar{height:10px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden;flex:1}#progOv .bar i{display:block;height:100%;background:linear-gradient(90deg,#FF8A3D,#FFD15C)}
+#progOv h3{margin:18px 0 6px;color:#FFD15C;letter-spacing:2px;font-size:16px;text-transform:uppercase}#progOv .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+#progOv .a{background:rgba(255,255,255,.06);border-radius:12px;padding:9px 12px;border:1px solid rgba(255,255,255,.08)}#progOv .a.u{border-color:#FFD15C;background:rgba(255,209,92,.1)}#progOv .a b{font-size:19px}#progOv .a p{margin:2px 0 6px;font-size:15px;opacity:.85}
+#progOv .a .bar{height:6px}#progOv .a small{opacity:.7;font-size:13px}#progOv .x{position:sticky;top:0;float:right;font:inherit;font-size:20px;background:#FFD15C;border:0;border-radius:10px;padding:6px 14px;cursor:pointer}`;document.head.appendChild(st);
+ const p=document.createElement('div');p.id='achPop';document.body.appendChild(p);const o=document.createElement('div');o.id='progOv';document.body.appendChild(o);}
+PROG.queue=[];function achShow(a){PROG.queue.push(a);if(PROG.queue.length===1)achNext();}
+function achNext(){const a=PROG.queue[0];if(!a)return;const p=document.getElementById('achPop');p.innerHTML=`<i>🏆</i><div><small>ACHIEVEMENT UNLOCKED</small><b>${a[2]}</b><div style="font-size:15px;opacity:.85">${a[3]}</div></div>`;p.classList.add('on');
+  if(typeof sfx==='function')sfx('pass',player.x,player.z,0.6);setTimeout(()=>{p.classList.remove('on');setTimeout(()=>{PROG.queue.shift();achNext();},500);},3800);}
+function progCheck(){for(const a of PROG.list){if(PROG.u[a[0]])continue;let v=0;try{v=a[4]();}catch(e){}if(v>=a[5]){PROG.u[a[0]]=Date.now();PROG.dirty=true;achShow(a);}}}
+function progRender(){const o=document.getElementById('progOv'),pct=progPct(),done=PROG.list.filter(a=>PROG.u[a[0]]).length;let h=`<div class="in"><button class="x" id="progX">Close</button><h2>PROGRESS</h2>
+  <div class="ring"><b>${pct}%</b><div style="flex:1"><div class="bar"><i style="width:${pct}%"></i></div><div style="margin-top:6px;opacity:.85">${done} of ${PROG.list.length} achievements · story ${S.story||0}/${MISSIONS.length} · ${['p','g','c','w'].filter(k=>cnt('town_'+k)).length}/4 towns</div></div></div>`;
+  const cats=[...new Set(PROG.list.map(a=>a[1]))];for(const c of cats){h+=`<h3>${c}</h3><div class="grid">`;for(const a of PROG.list.filter(x=>x[1]===c)){let v=0;try{v=a[4]();}catch(e){}const u=PROG.u[a[0]],f=clamp(v/a[5],0,1);
+      h+=`<div class="a ${u?'u':''}"><b>${u?'🏆 ':'🔒 '}${a[2]}</b><p>${a[3]}</p><div class="bar"><i style="width:${u?100:f*100}%"></i></div><small>${u?'Unlocked '+new Date(u).toLocaleDateString('en-GB'):a[5]>1?`${Math.min(Math.floor(v),a[5]).toLocaleString('en-GB')} / ${a[5].toLocaleString('en-GB')}`:'Not yet'}</small></div>`;}h+='</div>';}
+  o.innerHTML=h+'</div>';document.getElementById('progX').onclick=()=>{o.style.display='none';};}
+function progOpen(){progCheck();progRender();document.getElementById('progOv').style.display='block';}
+// a Progress button in the pause menu, and P... is taken, so it lives there and on the phone
+{const row=document.querySelector('#pause .row');if(row){const b=document.createElement('button');b.className='btn ghost';b.textContent='Progress';b.onclick=progOpen;row.appendChild(b);}
+ const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='progress';b.textContent='Progress';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='progress';renderPhone();});}
+ const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab!=='progress')return;const P=$('phoneBody'),pct=progPct();P.innerHTML=`<div style="text-align:center;padding:10px"><div style="font-family:var(--display);font-size:56px;color:#FFD15C">${pct}%</div><div>${PROG.list.filter(a=>PROG.u[a[0]]).length} of ${PROG.list.length} achievements</div><button class="btn" id="progPhone" style="margin-top:10px">See them all</button></div>`;$('progPhone').onclick=()=>{togglePhone(false);progOpen();};};}
+// ---------- feeding the counters from around the game ----------
+if(typeof knockLamp==='function'){const _k=knockLamp;knockLamp=function(i,c,sp){const was=lampPos[i]&&lampPos[i].down;_k(i,c,sp);if(!was&&c&&c.player)PROG.bump('lamps');};}
+if(typeof kcRoll==='function'){const _r=kcRoll;kcRoll=function(P){const c=_r(P);if(c.r>=4)PROG.flag('kc4');if(c.r>=5)PROG.flag('kc5');if(P.p>=10000)PROG.flag('kcKing');return c;};}
+if(typeof bjEnd==='function'){const _b=bjEnd;bjEnd=function(){_b();if(/^Blackjack!/.test(CAS.msg))PROG.flag('bjNatural');};}
+{const _cr=casRender;casRender=function(){if(/^JACKPOT/.test(CAS.msg||''))PROG.flag('jackpot');return _cr();};}
+if(typeof rlSpin==='function'){const _s=rlSpin;rlSpin=function(){const n=CAS.rl.bets.filter(b=>b.k.startsWith('n')).map(b=>+b.k.slice(1));const r=_s();CAS.rl._num=n;
+  const iv=setInterval(()=>{if(!CAS.rl.spinning){clearInterval(iv);if(n.includes(CAS.rl.last[0]))PROG.flag('rlNumber');}},200);return r;};}
+// jobs: watch the panel for the end-of-shift screens
+{let lastKind=null;
+  {const f=jobServe;jobServe=function(){lastKind='serve';return f.apply(this,arguments);};}{const f=jobPots;jobPots=function(){lastKind='pots';return f.apply(this,arguments);};}
+  {const f=clubDJ;clubDJ=function(){lastKind='dj';return f.apply(this,arguments);};}{const f=clubBouncer;clubBouncer=function(){lastKind='bouncer';return f.apply(this,arguments);};}
+  const mo=new MutationObserver(()=>{const t=JOB.el.textContent||'';if(lastKind&&/Shift done|Set over/.test(t)){PROG.bump('job_'+lastKind);PROG.bump('shifts');if(lastKind==='dj'&&/went wild/.test(t))PROG.flag('djBig');lastKind=null;}});mo.observe(JOB.el,{childList:true,subtree:true});
+  const _ud=updateDelivery;updateDelivery=function(dt){const had=!!JOB.deliv;_ud(dt);if(had&&!JOB.deliv){PROG.bump('job_deliver');PROG.bump('shifts');}};}
+if(typeof NET!=='undefined'&&NET.send){const _ns=NET.send;NET.send=function(m){if(m&&m.t==='dm')PROG.flag('dm');return _ns.apply(this,arguments);};}
+// ---------- each frame: places, speeds, stars ----------
+function updateProgress(dt){if(!S.running)return;const F=getFocus();
+  if(player.mode==='car'&&player.car){const mph=Math.hypot(player.car.vx,player.car.vz)*2.237;PROG.set('topMph',Math.floor(mph));if(player.car.boat)PROG.flag('boat');}
+  if(PROG.lastDay!==undefined&&S.dayT-PROG.lastDay>0.08&&S.interior&&INT&&INT.shop&&INT.shop.kind==='house')PROG.flag('slept');PROG.lastDay=S.dayT;
+  PROG.set('maxWanted',S.wanted||0);if((S.wanted||0)>=3)PROG.c.had3=1;if(PROG.c.had3&&!S.wanted){PROG.flag('escaped3');PROG.c.had3=0;}
+  const towns={p:{x:SQUARE.x,z:SQUARE.z},g:typeof GCEN!=='undefined'?GCEN:null,c:typeof CCEN!=='undefined'?CCEN:null,w:typeof WCEN!=='undefined'?WCEN:null};for(const k in towns){const t=towns[k];if(t&&Math.hypot(F.x-t.x,F.z-t.z)<350)PROG.flag('town_'+k);}
+  if(player.mode==='foot'&&typeof STONE_SPANS!=='undefined'&&STONE_SPANS.length){const e=STONE_SPANS[0].e,P=e.pts,m=P[Math.floor((STONE_SPANS[0].a+STONE_SPANS[0].b)/2)];if(m&&Math.hypot(player.x-m.x,player.z-m.z)<6)PROG.flag('bridgeWalk');}
+  if(typeof NET!=='undefined'&&NET.ready)PROG.flag('online');if(typeof RM!=='undefined'&&RM.on)PROG.flag('online');
+  PROG.t=(PROG.t||0)-dt;if(PROG.t<=0){PROG.t=1;progCheck();if(PROG.dirty){PROG.dirty=false;try{localStorage.setItem('lp-progress',JSON.stringify({c:PROG.c,u:PROG.u}));}catch(e){}}}}
+{const _up=updatePhysics;updatePhysics=function(dt){_up(dt);try{updateProgress(dt);}catch(e){}};}
+
+;await LOADY(54/63,'Polishing the details');
 // ================= physics polish: things you can knock over (wheelie bins, fence panels), crash damage you can see
 // (cracked glass, bits flying off), and safety nets so nobody falls through the world or stays stuck inside a building =================
 const PHYS={props:[],debris:[],binGrid:new Map(),fenceGrid:new Map(),knocked:0,rescues:0};
@@ -7288,7 +7398,7 @@ function updatePhysics(dt){if(!S.running)return;const F=getFocus();
       // no launching into orbit
       if(c.vy>14)c.vy=14;}}}
 
-;await LOADY(54/62,'Polishing the details');
+;await LOADY(55/63,'Polishing the details');
 // ================= putting the real textures on: tarmac and paving (with their bumps), grass detail on the ground, wood on fences =================
 // (brick, render, slate and clay tiles go on in the building and roof shaders as they compile, via DET in 00b-tex.js)
 const TEXUSE={road:false,pave:false,grass:false,wood:false};
@@ -7329,7 +7439,7 @@ function updateTextures(dt){PUDDLE.wet.value=SURF.wet;texT-=dt;if(texT>0)return;
   if(typeof ENV!=='undefined'&&ENV.tex)for(const e of SURF.list)if(e.phong.envMap!==ENV.tex){e.phong.envMap=ENV.tex;e.phong.needsUpdate=true;}
   const want=SETTINGS.gfx==='high'||SETTINGS.gfx==='ultra';if(want!==BLD_HQ&&!hqWarned&&S.running){hqWarned=true;toast(want?'Reload the page to give bricks and roof tiles their full depth':'Reload the page to switch buildings to the faster look');}}
 
-;await LOADY(55/62,'Polishing the details');
+;await LOADY(56/63,'Polishing the details');
 // ================= post-processing (High and Ultra): bloom, filmic tone mapping, colour grading, depth of field, motion blur, FXAA =================
 // Hand-written so it needs nothing beyond three.js itself. Low and Medium draw straight to the screen as before.
 const POST={on:false,w:0,h:0,rt:null,bA:null,bB:null,mats:{},quad:null,cam:null,scn:null,speed:0,dof:0,grade:{warm:0,sat:1,con:1}};
@@ -7396,7 +7506,7 @@ function crispTextures(){let maxA=1;try{maxA=Math.min(8,renderer.capabilities.ge
   scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];for(const m of ms)for(const k of ['map','normalMap','bumpMap','emissiveMap'])if(m&&m[k]&&m[k].anisotropy!==maxA){m[k].anisotropy=maxA;m[k].needsUpdate=true;n++;}});return n;}
 let crispT=1;const _postRender29=postRender;postRender=function(){crispT-=1/60;if(crispT<=0){crispT=20;try{crispTextures();}catch(_){}}_postRender29();};
 
-;await LOADY(56/62,'Polishing the details');
+;await LOADY(57/63,'Polishing the details');
 // ================= performance: split the world into 200 m chunks, draw only what's near, cheaper models far away =================
 // Built once after the world is made. Each chunk gets its own bounding sphere so three.js can skip what's off screen,
 // and every few frames chunks beyond their draw distance are hidden. Far buildings swap to a plain material with no window shader,
@@ -7463,7 +7573,7 @@ function updatePerf(dt){PERF.t-=dt;if(PERF.t<=0&&PERF.on){PERF.t=0.2;const cx=ca
 
 applySettings();
 
-;await LOADY(57/62,'Polishing the details');
+;await LOADY(58/63,'Polishing the details');
 // ================= HUD =================
 const el={money:$('money'),stars:$('stars'),clock:$('clock'),hp:$('hp').firstChild,ar:$('ar'),arI:$('ar').firstChild,ammo:$('ammo'),prompt:$('prompt'),toast:$('toast'),area:$('area'),obj:$('obj'),cross:$('cross'),dmg:$('dmg'),speed:$('speed').firstChild,vhp:$('vhp').firstChild};
 let gearShown=-1,rpmShown=0;
