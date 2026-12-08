@@ -16,6 +16,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 // ---------------- saved profiles ----------------
 const PROFILE_FILE = path.join(DATA_DIR, 'players.json');
 let profiles = {};
+let RACE = null, RACEN = 0;
 const LINKS = new Map(); // link code -> { key, exp }: lets a second device take over a player for 10 minutes
 try { profiles = JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf8')); } catch (_) { profiles = {}; }
 let dirty = false;
@@ -186,6 +187,28 @@ function onMessage(P, m) {
       persist(P); return;
     }
     case 'board': return send(P, { t: 'board', b: allTime() });
+    // ---- races between friends: anyone starts one to a place, others join during the countdown, first there wins ----
+    case 'racestart': {
+      if (!P.ready) return; if (RACE && now < RACE.end) return send(P, { t: 'chat', sys: true, text: 'A race is already on.' });
+      const d = m.dest || {}; if (!isFinite(d.x) || !isFinite(d.z)) return;
+      RACE = { id: (RACEN = (RACEN || 0) + 1), host: P.name, dest: { x: +d.x, z: +d.z, label: clean(d.label, 40) || 'the finish' }, go: now + 15000, end: now + 15000 + 6 * 60000, riders: new Map([[P.id, P.name]]), done: [] };
+      broadcast({ t: 'race', id: RACE.id, host: P.name, dest: RACE.dest, go: RACE.go - now }); return;
+    }
+    case 'racejoin': { if (!RACE || RACE.id !== m.id || now > RACE.go) return; RACE.riders.set(P.id, P.name); broadcast({ t: 'racejoined', id: RACE.id, name: P.name, n: RACE.riders.size }); return; }
+    case 'racefin': {
+      if (!RACE || RACE.id !== m.id || !RACE.riders.has(P.id) || now < RACE.go + 5000 || RACE.done.some(d => d.id === P.id)) return;
+      if (Math.hypot((P.x || 0) - RACE.dest.x, (P.z || 0) - RACE.dest.z) > 40) return; // you have to actually be there
+      const t = (now - RACE.go) / 1000; RACE.done.push({ id: P.id, name: P.name, t });
+      const pr = profiles[P.key]; if (pr) { pr.races = (pr.races || 0) + 1; if (RACE.done.length === 1) pr.raceWins = (pr.raceWins || 0) + 1; if (!pr.bestRace || t < pr.bestRace) pr.bestRace = t; dirty = true; }
+      broadcast({ t: 'raceres', id: RACE.id, done: RACE.done.map(d => [d.name, +d.t.toFixed(1)]), n: RACE.riders.size });
+      if (RACE.done.length >= RACE.riders.size) RACE.end = now; return;
+    }
+    // ---- robbing the casino together: whoever cracks the vault shares it with the crew in the same building ----
+    case 'crew': {
+      if (!P.ready) return; const amt = Math.max(0, Math.min(20000, Math.round(num(m.amt, 0)))); if (!amt) return;
+      let n = 0; for (const T of players.values()) if (T !== P && T.ready && (T.int || 0) === (P.int || 0) && (P.int || 0) !== 0) { send(T, { t: 'crewcut', from: P.name, amt }); n++; }
+      if (n) sys(`${P.name}'s crew robbed the Royal Flush!`); return;
+    }
     case 'pong': P.ping = Math.max(0, Math.min(9999, now - num(m.s, now))); return;
   }
 }
@@ -200,7 +223,7 @@ function kill(T, P, w) {
 }
 function allTime() {
   const all = Object.values(profiles), top = (f, n) => all.slice().sort((a, b) => f(b) - f(a)).slice(0, n || 10).map(p => [p.name, Math.round(f(p))]);
-  return { kills: top(p => p.kills || 0), money: top(p => (p.money || 0) + (p.bank || 0)), robs: top(p => p.robs || 0), str: top(p => p.str || 0) };
+  return { kills: top(p => p.kills || 0), money: top(p => (p.money || 0) + (p.bank || 0)), robs: top(p => p.robs || 0), str: top(p => p.str || 0), races: top(p => p.raceWins || 0) };
 }
 function drop(P, quiet) {
   if (!players.has(P.id)) return; players.delete(P.id);
@@ -258,6 +281,16 @@ function loadPage() { try { const f = [path.join(PUBLIC, 'index.html'), path.joi
 loadPage();
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
+  if (url === '/api/leaderboard') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(allTime())); return; }
+  if (url === '/leaderboard') { const b = allTime(), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tbl = (title, rows, unit) => `<section><h2>${title}</h2><ol>${rows.map(r => `<li><span>${esc(r[0])}</span><b>${unit === '£' ? '£' + r[1].toLocaleString('en-GB') : r[1].toLocaleString('en-GB') + (unit || '')}</b></li>`).join('') || '<li><span>Nobody yet</span></li>'}</ol></section>`;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Los Pangbourne leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet"><style>body{margin:0;background:#1b1430;color:#FFE7C2;font-family:"Barlow Condensed",Arial,sans-serif;padding:24px max(16px,4vw)}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(40px,8vw,84px);margin:0;text-shadow:0 4px 0 #FF8A3D,0 8px 0 #000}p{opacity:.8}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:20px}
+section{background:rgba(255,255,255,.06);border:1px solid rgba(255,209,92,.3);border-radius:14px;padding:12px 16px}h2{margin:0 0 8px;color:#FFD15C;font-size:22px;letter-spacing:1px}ol{margin:0;padding-left:22px}li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:19px}li::marker{color:#FF8A3D}
+a{color:#FFD15C}</style></head><body><h1>LOS PANGBOURNE</h1><p>All-time leaderboard · <a href="/">play the game</a> · updates as people play</p><main>
+${tbl('Richest', b.money, '£')}${tbl('Most takedowns', b.kills)}${tbl('Race wins', b.races)}${tbl('Shops robbed', b.robs)}${tbl('Strongest', b.str)}</main></body></html>`); return; }
   if (url === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok ' + players.size); }
   if (url === '/' || url === '/index.html') {
     if (!page) loadPage();
