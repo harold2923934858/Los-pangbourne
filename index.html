@@ -1323,7 +1323,7 @@ for(const p of props.postbox)addCircle(p.x,p.z,0.3,p.y,p.y+1.6);
 for(const p of props.phone)addCircle(p.x,p.z,0.6,p.y,p.y+2.5);
 for(const p of props.bench)p.col=addOBB(p.x,p.z,1.9,0.6,p.a,p.y,p.y+0.9,{knock:true});
 for(const p of props.shelter)addOBB(p.x,p.z,4.3,1.7,p.a,p.y,p.y+2.6);
-for(const p of lampPos)addCircle(p.x,p.z,0.18,p.y,p.y+7);
+for(const p of lampPos)p.col=addCircle(p.x,p.z,0.18,p.y,p.y+7);
 const SPRAYS=[];const _hideM=new THREE.Matrix4().makeScale(0,0,0);
 function breakProp(b,car){if(b.dead)return;b.dead=true;if(b.inst)for(const m of b.inst){m.setMatrixAt(b.idx,_hideM);m.instanceMatrix.needsUpdate=true;}
   emit('dust',b.x,b.y0+0.5,b.z,3,2);emit('spark',b.x,b.y0+0.5,b.z,3,4);sfx('crash',b.x,b.z,0.35);if(car){car.vx*=0.95;car.vz*=0.95;}}
@@ -1363,9 +1363,23 @@ inst(flatPlane,L(0x8d8a85,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffs
 inst(flatPlane,L(0xa9a69f,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),pads,(p,d)=>boxAt(p,d,1),false);
 inst(BX(0.6,0.9,0.15,0,0.45,0),L(0xffffff),graves,(g,d)=>{d.position.set(g.x,g.y,g.z);d.rotation.set(rr(-0.08,0.08),g.a,0);d.scale.set(1,1,1);});
 inst(new THREE.BoxGeometry(1,2.6,1).translate(0,1.3,0),L(0xffffff),containers.flatMap(c=>{const a=[{x:c.x,z:c.z,y:c.y,w:c.w,d:c.d,color:c.col}];if(c.n>1)a.push({x:c.x,z:c.z,y:c.y+2.6,w:c.w,d:c.d,color:c.col^0x202020});return a;}),(c,d)=>{d.position.set(c.x,c.y,c.z);d.rotation.set(0,0,0);d.scale.set(c.w,1,c.d);});
-const hedgeMat=L(0x3f6a34);
-inst(BX(1.3,1.8,1,0,0.7,0),hedgeMat,fieldHedges,(h,d)=>{d.position.set(h.x,h.y,h.z);d.rotation.set(0,h.a,0);d.scale.set(1,1,h.len);});
-inst(BX(6.4,1.9,1.3,0,0.75,0),hedgeMat,hedges,(h,d)=>{d.position.set(h.x,h.y,h.z);d.rotation.set(0,h.a,0);d.scale.set(1,1,1);});
+// leafy hedges and bushes: leaves mapped in world space on every face (so long hedges don't stretch them), plus a slightly
+// bigger shell of cut-out leaves round each one so the edges are ragged and soft instead of a hard green box
+const HEDGE={};{const R3=mulberryW(777),leafy=(bg)=>canvasTex(256,256,(g,W,H)=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,W,H);}else g.clearRect(0,0,W,H);
+   for(let i=0;i<(bg?900:520);i++){const x=R3()*W,y=R3()*H;g.fillStyle=['#2f5a26','#3d6e2c','#4a7d32','#35622a','#5a8c3a','#27491f','#6a9a44'][Math.floor(R3()*7)];g.save();g.translate(x,y);g.rotate(R3()*6.283);g.beginPath();g.ellipse(0,0,6+R3()*5,3+R3()*3,0,0,7);g.fill();g.restore();}
+   // wrap the edges so it tiles
+  });HEDGE.solidT=leafy('#22401c');HEDGE.cutT=leafy(null);
+ const tri=(m,cut)=>{m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vHW;varying vec3 vHN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\n vHW=(modelMatrix*instanceMatrix*vec4(position,1.0)).xyz;vHN=normalize(mat3(modelMatrix*instanceMatrix)*normal);\n#else\n vHW=(modelMatrix*vec4(position,1.0)).xyz;vHN=normalize(mat3(modelMatrix)*normal);\n#endif');
+    sh.fragmentShader='varying vec3 vHW;varying vec3 vHN;\n'+sh.fragmentShader.replace('#include <map_fragment>',`vec3 bw=abs(normalize(vHN));bw/=(bw.x+bw.y+bw.z);vec4 tx=texture2D(map,vHW.zy*0.55)*bw.x+texture2D(map,vHW.xz*0.55)*bw.y+texture2D(map,vHW.xy*0.55)*bw.z;
+     diffuseColor*=tx;${cut?'if(diffuseColor.a<0.5)discard;':''}`);};m.customProgramCacheKey=()=>cut?'hedgeCut':'hedgeSolid';return m;};
+ HEDGE.solid=tri(new THREE.MeshLambertMaterial({color:0xffffff,map:HEDGE.solidT}),false);HEDGE.cut=tri(new THREE.MeshLambertMaterial({color:0xffffff,map:HEDGE.cutT,side:THREE.DoubleSide,transparent:false}),true);
+ HEDGE.depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});}
+function leafyInst(geo,list,set,shadow,col){const m=inst(geo,HEDGE.solid,list.map(o=>Object.assign(o,{color:col||o.hcol||0xffffff})),set,shadow);
+  const shell=geo.clone();shell.computeBoundingBox();const b=shell.boundingBox,c=new THREE.Vector3();b.getCenter(c);shell.translate(-c.x,-c.y,-c.z);shell.scale(1.14,1.12,1.25);shell.translate(c.x,c.y+0.04,c.z);
+  inst(shell,HEDGE.cut,list,set,false);return m;}
+const hedgeMat=HEDGE.solid;
+leafyInst(BX(1.3,1.8,1,0,0.7,0),fieldHedges,(h,d)=>{d.position.set(h.x,h.y,h.z);d.rotation.set(0,h.a,0);d.scale.set(1,1,h.len);});
+leafyInst(BX(6.4,1.9,1.3,0,0.75,0),hedges,(h,d)=>{d.position.set(h.x,h.y,h.z);d.rotation.set(0,h.a,0);d.scale.set(1,1,1);});
 // boats on the Thames
 inst(mergeGeos([BX(1,0.9,1,0,0,0),BX(0.8,0.9,0.7,0,0.85,-0.05)]),L(0xffffff),boats,(b,d)=>{d.position.set(b.x,b.y,b.z);d.rotation.set(0,b.a,0);d.scale.set(b.w,1,b.d);});
 // bridges
@@ -1432,12 +1446,12 @@ if(shopSigns.length){const g=new THREE.PlaneGeometry(1,1);g.setAttribute('sIdx',
   m.count=awnings.length;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.castShadow=true;m.frustumCulled=false;m.userData.chunk=true;scene.add(m);}
 // street lamps with light pools
 const lampHeadMat=L(0x444444,{emissive:0xffdc9a,emissiveIntensity:0});
-instRot(mergeGeos([CY(0.09,0.13,6.5,8,0,3.25,0),BX(0.1,0.1,1.8,0,6.45,0.9)]),L(0x2f3337),lampPos.map(p=>({x:p.x,y:p.y,z:p.z,a:Math.atan2(p.nx,p.nz)})));
+const LAMPS={};LAMPS.geo=mergeGeos([CY(0.09,0.13,6.5,8,0,3.25,0),BX(0.1,0.1,1.8,0,6.45,0.9)]);LAMPS.mat=L(0x2f3337);LAMPS.pole=instRot(LAMPS.geo,LAMPS.mat,lampPos.map(p=>({x:p.x,y:p.y,z:p.z,a:Math.atan2(p.nx,p.nz)})));
 const lampHeads=lampPos.map(p=>({x:p.x+p.nx*1.8,z:p.z+p.nz*1.8,y:p.y+6.35,a:Math.atan2(p.nx,p.nz)}));
-instRot(BX(0.6,0.16,0.3),lampHeadMat,lampHeads,false);
+LAMPS.head=instRot(BX(0.6,0.16,0.3),lampHeadMat,lampHeads,false);
 const poolTex=canvasTex(64,64,g=>{const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,214,150,1)');gr.addColorStop(0.5,'rgba(255,200,130,.45)');gr.addColorStop(1,'rgba(255,200,130,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
 const lampPoolMat=new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
-{const pm=inst(flatPlane,lampPoolMat,lampHeads.map(h=>({x:h.x,z:h.z,y:groundY(h.x,h.z)+0.08})),(p,d)=>{d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(10,1,10);},false);if(pm)pm.receiveShadow=false;}
+{const pm=LAMPS.pool=inst(flatPlane,lampPoolMat,lampHeads.map(h=>({x:h.x,z:h.z,y:groundY(h.x,h.z)+0.08})),(p,d)=>{d.position.set(p.x,p.y,p.z);d.rotation.set(0,0,0);d.scale.set(10,1,10);},false);if(pm)pm.receiveShadow=false;}
 function linkCols(list,meshes){list.forEach((p,k)=>{if(p.col){p.col.inst=meshes.filter(Boolean);p.col.idx=k;}});}
 linkCols(props.bin,[instRot(mergeGeos([CY(0.28,0.24,0.9,10,0,0.45,0),CY(0.31,0.31,0.08,10,0,0.93,0)]),L(0x1f2a24),props.bin)]);
 linkCols(props.bench,[instRot(mergeGeos([BX(1.9,0.08,0.5,0,0.46,0),BX(1.9,0.45,0.07,0,0.78,-0.24),BX(0.08,0.46,0.45,-0.85,0.23,0),BX(0.08,0.46,0.45,0.85,0.23,0)]),L(0x6b4a2e),props.bench)]);
@@ -2114,7 +2128,11 @@ function carPhysics(c,dt){
       if(c.player&&c.airT>1.1)stuntBonus(c.airT);c.vy=0;c.airT=0;}}
   else{const yg=Math.max(g2,water?-1.1:g2),dy=yg-c.y,hs=Math.hypot(c.vx,c.vz);
     if(Math.abs(dy)>0.12&&Math.abs(dy)<0.5&&Math.abs(dy)>hs*dt*0.6){c.y=yg;if(dy>0&&hs>6){if(c.player)S.shake=Math.max(S.shake,0.15);c.vx*=0.97;c.vz*=0.97;}}
-    else{const vg=dy/dt;if(c.vy-vg>5.5&&c.vy>1){c.air=true;c.airT=0;c.y+=c.vy*dt;}else{c.y=yg;c.vy=clamp(vg,-25,25);}}}
+    // the car's upward speed comes from the slope measured across its wheelbase, not from one frame's step: short bumps, kerbs,
+    // seams and speed humps just jolt it, and only a real crest (a ramp or a hump-backed bridge taken fast) lifts it off
+    else{const vg=dy/dt,sp2=Math.hypot(c.vx,c.vz),dx2=sp2>1?c.vx/sp2:fx,dz2=sp2>1?c.vz/sp2:fz,wb=Math.max(1.6,s.L*0.42);
+      const ga=groundY(c.x+dx2*wb,c.z+dz2*wb),gb=groundY(c.x-dx2*wb,c.z-dz2*wb),slopeV=clamp((ga-gb)/(2*wb)*sp2,-25,14);
+      if(c.vy-vg>5.5&&c.vy>1.5&&ga<yg-0.25){c.air=true;c.airT=0;c.vy=Math.min(c.vy,sp2*0.45);c.y+=c.vy*dt;}else{c.y=yg;c.vy=slopeV;}}}
   if(g2<-0.8&&c.y<0.4){c.drown+=dt;if(c.drown>0.1&&Math.random()<0.3)emit('splash',c.x,0.2,c.z,1,2);if(c.drown>3&&!c.dead){c.hp=0;c.dead=true;c.wreckT=15;if(c.player)exitCar(true);}}
   // pitch & roll from terrain
   if(!c.air){const L2=s.L*0.36,W2=s.W*0.42;const hf=groundY(c.x+fx*L2,c.z+fz*L2),hb=groundY(c.x-fx*L2,c.z-fz*L2),hl=groundY(c.x-rx*W2,c.z-rz*W2),hr=groundY(c.x+rx*W2,c.z+rz*W2);
@@ -4747,7 +4765,7 @@ var COUNTRY_STATS=null,CLEAN={park:0,peds:0};
      for(let k=0;k<n;k++){if(R()<0.07)continue;const t=(k+0.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(roadInfo(x,z,7)||waterAt(x,z))continue;hedges.push({x,z,y:groundY(x,z),a:ang,l:L2/n+0.6,h:1.4+R()*0.7});if(R()<0.09)htrees.push({x:x+(R()-0.5)*4,z:z+(R()-0.5)*4,s:0.9+R()*0.7});}}}
  if(fieldB.p.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(fieldB.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(fieldB.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(fieldB.c,3));g.setIndex(fieldB.i);g.computeVertexNormals();
    const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.receiveShadow=true;scene.add(m);}
- inst(BX(1,1,1,0,0.5,0),L(0x3f6b2e),hedges,(b,d)=>{d.position.set(b.x,b.y-0.2,b.z);d.rotation.set(0,b.a,0);d.scale.set(b.l,b.h+0.2,1.3);},true);
+ leafyInst(BX(1,1,1,0,0.5,0),hedges,(b,d)=>{d.position.set(b.x,b.y-0.2,b.z);d.rotation.set(0,b.a,0);d.scale.set(b.l,b.h+0.2,1.3);},true);
  for(const b of hedges)addOBB(b.x,b.z,b.l,1.3,b.a,b.y-1,b.y+b.h);
  inst(new THREE.CylinderGeometry(0.35,0.5,4,6).translate(0,2,0),L(0x5a4330),htrees,(t,d)=>{d.position.set(t.x,groundY(t.x,t.z),t.z);d.scale.setScalar(t.s);},true);
  inst(new THREE.IcosahedronGeometry(3.6,0).translate(0,6.2,0),L(0x4a7a36,{flatShading:true}),htrees,(t,d)=>{d.position.set(t.x,groundY(t.x,t.z),t.z);d.scale.set(t.s,t.s*0.9,t.s);d.rotation.y=t.x;},true);
@@ -4826,7 +4844,7 @@ const STREET={walls:[],fences:[],hedges:[],gates:[],paths:[],bins:[],drives:[],g
  inst(BX(1,0.85,0.3,0,0.425,0),L(0xffffff),STREET.walls,(o,d,i)=>{at(o,d,1,o.l,1);},true);
  for(const [i,o] of STREET.walls.entries())void i;
  inst(mergeGeos([BX(1,0.08,0.06,0,0.85,0),BX(1,0.08,0.06,0,0.45,0),...[-0.45,-0.3,-0.15,0,0.15,0.3,0.45].map(x=>BX(0.07,0.95,0.07,x,0.47,0))]),L(0xe8e1d0),STREET.fences,(o,d)=>at(o,d,1,o.l,1),true);
- inst(BX(1,1,0.8,0,0.5,0),L(0x3f6b2e),STREET.hedges,(o,d)=>{d.position.set(o.x,o.y-0.1,o.z);d.rotation.set(0,o.a,0);d.scale.set(o.l,1.15,1);},true);
+ leafyInst(BX(1,1,0.8,0,0.5,0),STREET.hedges,(o,d)=>{d.position.set(o.x,o.y-0.1,o.z);d.rotation.set(0,o.a,0);d.scale.set(o.l,1.15,1);},true);
  inst(mergeGeos([BX(1.1,0.06,0.05,0,0.8,0),BX(1.1,0.06,0.05,0,0.25,0),BX(0.06,0.85,0.05,-0.52,0.42,0),BX(0.06,0.85,0.05,0.52,0.42,0)]),L(0xffffff),STREET.gates,(o,d)=>at(o,d),false);
  inst(BX(1.1,0.04,1,0,0.02,0),L(0xb9b2a5,{polygonOffset:true,polygonOffsetFactor:-1}),STREET.paths,(o,d)=>{d.position.set(o.x,o.y,o.z);d.rotation.set(0,o.a,0);d.scale.set(1,1,o.l);},false);
  inst(BX(2.8,0.04,1,0,0.02,0),L(0x8a8780,{polygonOffset:true,polygonOffsetFactor:-1}),STREET.drives,(o,d)=>{d.position.set(o.x,o.y,o.z);d.rotation.set(0,o.a,0);d.scale.set(1,1,o.l);},false);
@@ -6619,6 +6637,40 @@ function kcRip(P){if(KC.anim||(S.bank||0)<P.p)return;if(KC.last){KC.vault.push(K
   const iv=setInterval(()=>{KC.anim++;kcRender();if(KC.anim>8){clearInterval(iv);KC.anim=0;KC.last=c;KC.view='reveal';S.kcPulls=(S.kcPulls||0)+1;if(c.r>=4&&typeof sfx==='function')sfx('pickup',player.x,player.z,1);save();kcRender();}},110);}
 {const tabs=document.querySelector('#phone .ptabs');if(tabs){const b=document.createElement('button');b.dataset.t='kingcards';b.textContent='King Cards';tabs.appendChild(b);b.addEventListener('click',()=>{phoneTab='kingcards';renderPhone();});}
  const _rp=renderPhone;renderPhone=function(){_rp();if(phoneTab==='kingcards')kcRender();};}
+// ================= lamp posts you can knock down =================
+// Drive into a street lamp fast enough and it folds over in the direction you hit it, the car takes a proper dent and
+// loses speed, sparks fly. A couple of minutes later, once you're away from it, the council has put a new one up.
+const SMASH={grid:new Map(),down:[],G:10};
+{const k=(x,z)=>Math.floor(x/SMASH.G)*100003+Math.floor(z/SMASH.G);SMASH.key=k;lampPos.forEach((p,i)=>{const kk=k(p.x,p.z);if(!SMASH.grid.has(kk))SMASH.grid.set(kk,[]);SMASH.grid.get(kk).push(i);});}
+const SM_POLE_LO=new THREE.CylinderGeometry(0.11,0.13,1.2,8).translate(0,0.6,0),SM_POLE_HI=mergeGeos([CY(0.09,0.11,5.3,8,0,2.65,0),BX(0.1,0.1,1.8,0,5.25,0.9),BX(0.6,0.16,0.3,0,5.15,1.8)]);
+const _smO=new THREE.Object3D(),_smQ=new THREE.Quaternion(),_smA=new THREE.Vector3();
+function lampMatrices(i){const p=lampPos[i],a=Math.atan2(p.nx,p.nz),h=lampHeads[i];const out={};
+  _smO.position.set(p.x,p.y,p.z);_smO.rotation.set(0,a,0);_smO.scale.set(1,1,1);_smO.updateMatrix();out.pole=_smO.matrix.clone();
+  _smO.position.set(h.x,h.y,h.z);_smO.rotation.set(0,h.a,0);_smO.updateMatrix();out.head=_smO.matrix.clone();
+  _smO.position.set(h.x,groundY(h.x,h.z)+0.08,h.z);_smO.rotation.set(0,0,0);_smO.scale.set(10,1,10);_smO.updateMatrix();out.pool=_smO.matrix.clone();return out;}
+function lampSet(i,show){const M=show?lampMatrices(i):null,hide=new THREE.Matrix4().makeScale(0,0,0);
+  for(const k of ['pole','head','pool']){const m=LAMPS[k];if(!m)continue;m.setMatrixAt(i,show?M[k]:hide);if(m.instanceMatrix)m.instanceMatrix.needsUpdate=true;}}
+function knockLamp(i,c,sp){const p=lampPos[i];if(p.down)return;p.down=true;if(p.col)p.col.dead=true;lampSet(i,false);
+  const dir=Math.hypot(c.vx,c.vz)>0.5?new THREE.Vector3(c.vx,0,c.vz).normalize():new THREE.Vector3(Math.sin(c.h),0,Math.cos(c.h));
+  const axis=new THREE.Vector3(0,1,0).cross(dir).normalize();// tip away from the car
+  const G=new THREE.Group();G.position.set(p.x,p.y,p.z);const mat=LAMPS.mat;
+  const lo=new THREE.Mesh(SM_POLE_LO,mat),hiG=new THREE.Group(),hi=new THREE.Mesh(SM_POLE_HI,mat);hiG.position.y=1.2;hiG.add(hi);hi.rotation.y=Math.atan2(p.nx,p.nz)-Math.atan2(dir.x,dir.z)+Math.atan2(dir.x,dir.z);
+  lo.castShadow=hi.castShadow=true;G.add(lo);lo.add(hiG);scene.add(G);
+  const d={i,G,lo,hiG,axis,t:0,downAt:performance.now()};SMASH.down.push(d);
+  const dx=p.x-c.x,dz=p.z-c.z,dl=Math.hypot(dx,dz)||1;
+  damageCar(c,Math.min(30,4+sp*0.55),!!c.player);if(typeof dentCar==='function')dentCar(c,dx/dl,dz/dl,clamp(sp*0.012,0.05,0.3));
+  c.vx*=0.55;c.vz*=0.55;emit('spark',p.x,p.y+0.6,p.z,10,5);emit('dust',p.x,p.y+0.3,p.z,6,2);sfx('crash',p.x,p.z,0.8);if(c.player)S.shake=Math.max(S.shake||0,0.35);
+  if(c.player&&typeof crime==='function'&&Math.random()<0.15)crime(1,'damage');}
+{const _up=updatePhysics;updatePhysics=function(dt){_up(dt);if(!S.running)return;const F=getFocus(),G2=SMASH.G;
+  for(const c of cars){const sp=Math.hypot(c.vx,c.vz),hit=Math.max(sp,c._spPrev||0);c._spPrev=sp;if(hit<5||c.dead||c.boat)continue;if(Math.abs(c.x-F.x)>160||Math.abs(c.z-F.z)>160)continue;
+    const s=c.spec,ca=Math.cos(c.h),sa=Math.sin(c.h),ci=Math.floor(c.x/G2),cj=Math.floor(c.z/G2);
+    for(let i=ci-1;i<=ci+1;i++)for(let j=cj-1;j<=cj+1;j++)for(const li of SMASH.grid.get(i*100003+j)||[]){const p=lampPos[li];if(p.down)continue;
+      const dx=p.x-c.x,dz=p.z-c.z,u=dx*ca-dz*sa,v=dx*sa+dz*ca;if(Math.abs(u)<s.W/2+0.4&&Math.abs(v)<s.L/2+0.5&&Math.abs(p.y-c.y)<2)knockLamp(li,c,hit);}}
+  // fold over: the bottom tilts a little, the top bends right over, with a small bounce at the end
+  const now=performance.now();
+  for(let k=SMASH.down.length-1;k>=0;k--){const d=SMASH.down[k];if(d.t<1){d.t=Math.min(1,d.t+dt*2.2);const e=1-Math.pow(1-d.t,3),b=Math.sin(d.t*Math.PI)*0.06;
+      d.lo.quaternion.setFromAxisAngle(d.axis,0.32*e);_smQ.setFromAxisAngle(d.axis,1.05*e+b);d.hiG.quaternion.copy(_smQ);}
+    const p=lampPos[d.i];if(now-d.downAt>120000&&Math.hypot(p.x-F.x,p.z-F.z)>60){scene.remove(d.G);p.down=false;if(p.col)p.col.dead=false;lampSet(d.i,true);SMASH.down.splice(k,1);}}};}
 // ================= physics polish: things you can knock over (wheelie bins, fence panels), crash damage you can see
 // (cracked glass, bits flying off), and safety nets so nobody falls through the world or stays stuck inside a building =================
 const PHYS={props:[],debris:[],binGrid:new Map(),fenceGrid:new Map(),knocked:0,rescues:0};
