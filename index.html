@@ -7706,6 +7706,19 @@ if(isTouch)document.body.classList.add('touch');
 {const _bg2=beginGame;beginGame=function(){const r=_bg2.apply(this,arguments);try{const d=PLACES.diner;if(d&&player.mode==='foot'){const a=Math.atan2(d.x-player.x,d.z-player.z);const dd=Math.hypot(d.x-player.x,d.z-player.z);if(dd>3&&dd<60){camYaw=a;player.h=a;}camClear();}}catch(e){}return r;};}
 // shop-door prompts don't talk over a mission's opening line
 {const _ut2=updateTut;updateTut=function(dt){_ut2(dt);const p=el&&el.prompt;if(p)p.style.visibility=S.introT>0?'hidden':'';};}
+// "Get unstuck": puts you (and your car) back on the nearest road, the right way up, above the ground
+function unstuck(){try{if(INT&&INT.shop)leaveShop();}catch(e){}
+  if(player.mode==='car'&&player.car&&player.car.boat){try{exitCar(true);}catch(e){}}
+  let F=getFocus();if(!isFinite(F.x)||!isFinite(F.z)||Math.abs(F.x)>30000||Math.abs(F.z)>30000)F={x:SQUARE.x,z:SQUARE.z};
+  player.vx=player.vz=player.vy=0;player.swim=false;player.fall=0;
+  teleport(F.x,F.z,'',0);
+  if(player.mode!=='car'){player.y=groundY(player.x,player.z)+0.05;}else if(player.car){const c=player.car;c.vx=c.vz=c.vy=0;c.y=groundY(c.x,c.z)+0.3;c.roll=0;c.pitch=0;c.flip=0;}
+  try{camClear();}catch(e){}toast('Back on the road');}
+{const row=document.querySelector('#pause .row');if(row){const b=document.createElement('button');b.className='btn ghost';b.textContent='Get unstuck';b.onclick=()=>{togglePause(false);unstuck();};row.appendChild(b);}}
+{const _sc=sendChat;sendChat=function(){const v=($('chatin').value||'').trim();if(/^\/(stuck|unstuck|reset)$/i.test(v)){closeChat();unstuck();return;}return _sc();};}
+// fell through the world: put you back automatically
+{const _up=updatePerf;updatePerf=function(dt){_up(dt);try{if(S.running&&!S.paused&&!(INT&&INT.shop)){const y=player.mode==='car'&&player.car?player.car.y:player.y,gy=groundY(player.mode==='car'&&player.car?player.car.x:player.x,player.mode==='car'&&player.car?player.car.z:player.z);
+  if(!isFinite(y)||y<gy-6){unstuck();}}}catch(e){}};}
 
 ;await LOADY(58/68,'Polishing the details');
 // ================= "Start working here": a job button in every shop =================
