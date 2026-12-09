@@ -1238,7 +1238,7 @@ for(const b of BLD){if(!b.front||b.shop||b.small||b.indus||builtUp(b.cx,b.cz)===
   const r=roadInfo(x,z,12);if(r&&r.d<r.e.width/2+PAVE_W+1.6)continue;drives.push({x,z,y:terrainH(x,z)+0.04,w:3.2,d:5.2,a:Math.atan2(f.nx,f.nz)});PARK.push({x,z,h:Math.atan2(f.nx,f.nz)+(rnd()<0.5?0:Math.PI)});}
 
 // ================= fictional places on open ground =================
-{const c=FLAT('yard'),y=FLAT('yard').y||rawH(c.cx,c.cz);PLACES.saintsTurf={x:c.cx,z:c.cz,y,r:40};
+{const c=FLAT('yard'),y=FLAT('yard').y||rawH(c.cx,c.cz);PLACES.saintsTurf={x:22,z:188,y:rawH(22,188),r:40};
  building('concrete',c.cx-24,c.cz+2,16,24,8,y,0x7d8a96,{a:0,flat:true});
  for(let k=0;k<10;k++){const x=c.cx+rr(-6,34),z=c.cz+rr(-20,20),rt=rnd()<0.5,w=rt?2.5:6.1,d=rt?6.1:2.5;if(!footprintFree(x,z,w,d,0,-1.2))continue;const st=rnd()<0.4?2:1;containers.push({x,z,w,d,y,n:st,col:rpick([0xc0392b,0x2e86de,0x16a085,0xf39c12,0x7f8c8d])});addOBB(x,z,w,d,0,y,y+2.6*st,{bld:true});}
  for(let k=0;k<5;k++)barrelSpots.push({x:c.cx+rr(-10,30),z:c.cz+rr(-18,18)});}
@@ -2725,7 +2725,7 @@ const MISSIONS=[
     else if(M.stage===1){mObjs.blips.length=0;mObjective('Collect the crate at <b>Pangbourne station</b>.');}
     else if(M.stage===2){mObjs.blips.length=0;mObjective('Take it over the <b>toll bridge</b> to the top of <b>Whitchurch Hill</b>.');if(player.car===v&&inside(v,M.mk.x,M.mk.z,M.mk.r+1))return 'pass';}}},
  {title:'Yard Work',who:'wahiba',giver:'lodge',reward:2000,intro:'Wahiba: "Ryan does the driving. I do the talking. The Yard Crew down at the old goods yard have been leaning on Marisol\'s people, so I\'m going to go and talk to them. Loudly."',
-  start(M){giveWeapon('pistol',60);selectWeapon(1);toast('Pistol +60 rounds');M.stage=0;const t=PLACES.saintsTurf;M.mk=mMarker(t.x,t.z,5,0xe8484f);mission.noGang='saint';for(const p of people)if(p.kind==='saint')p.remove=true;mObjective('Go to the <b>railway goods yard</b> off Reading Road.');},
+  start(M){giveWeapon('pistol',60);selectWeapon(1);toast('Pistol +60 rounds');M.stage=0;const t=PLACES.saintsTurf;M.mk=mMarker(t.x,t.z,5,0xe8484f);mission.noGang='saint';for(const p of people)if(p.kind==='saint')p.remove=true;mObjective('Go to the <b>Yard Crew\'s yard</b>, the paved works yard by the industrial units. Follow the red marker.');},
   update(M){const t=PLACES.saintsTurf;
     if(M.stage===0&&inside(getFocus(),t.x,t.z,80)){mClearMarkers();M.stage=1;M.foes=[];for(let k=0;k<8;k++){const x=t.x+mr(-14,30),z=t.z+mr(-16,16);const o={x,z,y:groundY(x,z)};collideWorld(o,0.6,1.8);const p=newPerson('saint',o.x,o.z,{weapon:k<2?'smg':'pistol',hp:110,mission:true});p.state='gang';p.home={hx:o.x,hz:o.z};p.hostile=k<3;mObjs.people.push(p);M.foes.push(p);}}
     if(M.stage===1){const left=M.foes.filter(p=>p.alive).length;mObjective(`Take out the <b>Yard Crew</b>: ${left} left.`);for(const p of M.foes)if(p.alive&&!mObjs.blips.find(b=>b.o===p))mBlip(p,'#E8484F');mObjs.blips=mObjs.blips.filter(b=>b.o.alive!==false);if(!left)return 'pass';}}},
